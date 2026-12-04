@@ -1,0 +1,39 @@
+# Project configuration read by every flow-core / unity-flow skill.
+# Keep values accurate: skills branch on them instead of guessing.
+
+project_name: "MyGame"              # PascalCase of this becomes the root namespace (MyGame)
+stack: unity                         # flow-core uses this to pick stack-specific steps
+genre: ""                            # e.g. "hyper-casual puzzle", "mid-core RPG"
+target_platforms: [Android, iOS]     # Android, iOS, StandaloneWindows64, WebGL, ...
+
+unity:
+  version: "6000.0.0f1"              # exact Editor version (ProjectSettings/ProjectVersion.txt)
+  editor_path: ""                    # full path to Unity.exe, enables batch-mode tests from Claude
+  render_pipeline: URP               # URP | HDRP | Built-in
+  scripting_backend: IL2CPP
+  ui_system: uGUI                    # uGUI (default) | UIToolkit | Mixed
+  input: InputSystem                 # new Input System only
+  async_pattern: Awaitable           # Awaitable | UniTask
+  folder_root: Assets/_Project
+
+architecture:
+  pattern: so-first                  # so-first: ScriptableObject data + event channels + plain C# logic
+  logic_in_plain_csharp: true        # MonoBehaviours stay thin; rules live in testable classes
+
+feel_tools:
+  tweening: none                     # none | dotween | primetween
+  camera: custom                     # custom | cinemachine
+  audio: unity                       # unity | fmod | wwise
+  haptics: none                      # none | nice-vibrations | custom
+
+backend:
+  enabled: false                     # true if the client talks to a server
+  base_url_dev: "http://localhost:8080"
+  transport: http                    # http | websocket | both
+  contract_format: openapi           # openapi (JSON over HTTP) | protobuf
+  contract_source: ""                # where the server project's contract lives (repo URL/path + version tag)
+  contract_copy: Assets/_Project/Core/Scripts/Contracts   # generated/copied client DTOs
+
+team:
+  ai_mode: guided                    # guided: confirm key decisions | autonomous: proceed, pause only for destructive actions
+  main_branch: main

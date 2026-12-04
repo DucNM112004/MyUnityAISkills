@@ -1,0 +1,7 @@
+{
+  "name": "unity-flow",
+  "version": "0.1.0",
+  "description": "Unity 6 + uGUI client workflow with game feel built into every feature.",
+  "author": { "name": "DucNguyen2004" },
+  "license": "MIT"
+}
