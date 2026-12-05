@@ -27,7 +27,7 @@ Spend disproportionate effort here. **Be aggressive. Be creative. Refuse to give
 ### Ways to construct one, in roughly this order
 
 1. **Failing test** at whatever seam reaches the bug. Unity: an EditMode test on the logic class is fastest; PlayMode only if the bug needs lifecycle/physics. Go: `go test -run TestName ./pkg/...`.
-2. **Unity batch-mode run** of that test from the shell (the `unity-batch.js test --filter <name>` runner described in `unity-testing` and `/unity-flow:check`), so the loop runs without a human.
+2. **Unity command-line run** of that test (`unity-cli.js test --filter <name>` in the open Editor, a few seconds per run; see `unity-testing` and `/unity-flow:check`), so the loop runs without a human. Its `console` command also reads the Editor's recent errors with stack traces.
 3. **HTTP / WebSocket script** against a locally running server (`curl`, a small Go test client, `httptest` for handlers).
 4. **Race / repeat loop** for concurrency: `go test -race -count=200 -run TestX`; in Unity, loop the trigger N times in a PlayMode test.
 5. **Replay a captured trace.** Save a real request payload, server log line or recorded input sequence to disk; replay it through the code path in isolation.

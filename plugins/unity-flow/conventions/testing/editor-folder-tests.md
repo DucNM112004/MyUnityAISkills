@@ -32,7 +32,7 @@ namespace GodsSlayer.Tests
 }
 ```
 
-**Verify once per project** `[UNVERIFIED: depends on Test Framework version]`: add a single trivial test like the one above, open Window → General → Test Runner → EditMode and confirm it is listed and passes. If `NUnit` does not resolve, the fallback is a test asmdef for **pure logic moved into its own small assembly** (record the choice in an ADR) or `testing: none`.
+**Verify once per project** `[UNVERIFIED: depends on Test Framework version]`: add a single trivial test like the one above, open Window → General → Test Runner → EditMode (or run `/unity-flow:check test editmode` with the Editor open) and confirm it is listed and passes. If `NUnit` does not resolve, the fallback is a test asmdef for **pure logic moved into its own small assembly** (record the choice in an ADR) or `testing: none`.
 
 ## Translate
 
@@ -40,7 +40,7 @@ namespace GodsSlayer.Tests
 |---|---|
 | Test asmdef + `Tests/EditMode` | Test file under a folder named `Editor`, no asmdef |
 | PlayMode `[UnityTest]` | Play-test checklist line in the spec |
-| Batch-mode run command | Ask the user to run the Test Runner while the Editor is open (batch mode needs the project closed) |
+| `unity-cli.js test` / `unity-batch.js test` run command | The same live runner (`/unity-flow:check test editmode`) once the "Verify once" check above passes; otherwise ask the user to run the Test Runner |
 
 ## Detect
 

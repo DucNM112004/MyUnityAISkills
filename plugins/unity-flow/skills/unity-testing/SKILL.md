@@ -1,6 +1,6 @@
 ---
 name: unity-testing
-description: Write and run Unity tests — NUnit EditMode tests for plain C# logic and ScriptableObjects, PlayMode tests for lifecycle/physics/scenes, Gherkin scenario mapping, and running the suite from the command line in batch mode. Use when writing tests for a Unity feature, adding coverage, or when a TDD loop needs to run Unity tests.
+description: Write and run Unity tests — NUnit EditMode tests for plain C# logic and ScriptableObjects, PlayMode tests for lifecycle/physics/scenes, Gherkin scenario mapping, and running the suite from the command line (inside the open Editor via the Unity CLI, or batch mode). Use when writing tests for a Unity feature, adding coverage, or when a TDD loop needs to run Unity tests.
 ---
 
 # Unity Testing
@@ -114,18 +114,19 @@ namespace MyGame.Movement.Tests
 - `[UnityTest]` can also return `IEnumerator` that awaits an `Awaitable` by polling `IsCompleted`, or use `async Awaitable` test methods if your Test Framework version supports them (`[UNVERIFIED]`: check `com.unity.test-framework` version).
 - Use `LogAssert.Expect(LogType.Error, ...)` when a test intentionally triggers an error log; unexpected error logs fail the test.
 
-## Running tests from Claude (batch mode)
+## Running tests from Claude
 
-Use the runner from `/unity-flow:check` (no Editor MCP needed):
+Follow `/unity-flow:check`. By default it runs inside the Editor the user already has open, through the Unity CLI and the Pipeline package, so nobody has to close Unity:
 
 ```
-node "${CLAUDE_PLUGIN_ROOT}/scripts/unity-batch.js" test --platform EditMode [--filter "MyGame.Movement"]
-node "${CLAUDE_PLUGIN_ROOT}/scripts/unity-batch.js" compile
+node "${CLAUDE_PLUGIN_ROOT}/scripts/unity-cli.js" test --platform EditMode [--filter "Movement"]
+node "${CLAUDE_PLUGIN_ROOT}/scripts/unity-cli.js" compile
 ```
 
-- It finds Unity from `unity.editor_path` in `docs/ProjectConfig.yaml` (or `$UNITY_EDITOR`, or the Hub default for the project version), writes `TestResults/<platform>.xml` and `.log`, and prints failing tests with message and first stack frame. Exit 0 = passed, 1 = failures or compile errors, 3 = could not run.
-- **Unity locks a project to one instance.** If the project is open in the Editor the runner exits 3: offer to close the Editor, to use a second checkout (`git worktree`) with `--project`, or ask the user to run **Window → General → Test Runner → Run All** and paste the failures.
-- The first run imports the whole project and can take minutes: run it in the background.
+- `test` recompiles first and refuses to run on compile errors (the Editor would test old code). It prints failing tests with their message and `file:line`, and writes `TestResults/<platform>.json`. Exit 0 = passed, 1 = failures or compile errors, 3 = could not run.
+- A TDD red–green loop costs a few seconds per run, so run the filtered test after every change.
+- If no Editor has the project open, or the CLI or Pipeline package is missing, the runner exits 3 and lists the options. The fallback with the Editor closed is `unity-batch.js` (cold batch mode, `TestResults/<platform>.xml`).
+- PlayMode runs enter Play Mode in the user's Editor. Tell the user first. With Pipeline 1.0.1, a failing PlayMode run reports totals only; see `/unity-flow:check`.
 
 Never claim tests pass without a result.
 

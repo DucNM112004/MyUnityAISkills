@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Unity batch-mode runner: the CLI alternative to an Editor MCP.
+// Unity cold batch-mode runner: starts a new Unity process per run. Use it when no Editor has the
+// project open (CI, or a machine without the Unity CLI); otherwise prefer unity-cli.js, which runs
+// inside the open Editor in seconds.
 //
 //   node unity-batch.js compile [--project .] [--editor <Unity exe>]
 //   node unity-batch.js test    [--platform EditMode|PlayMode] [--filter <regex;names>] [--project .] [--editor <exe>]
@@ -278,4 +280,5 @@ function main() {
   process.exit(r.code === 0 && res.totals && res.totals.failed === 0 ? 0 : 1);
 }
 
-main();
+if (require.main === module) main();
+module.exports = { testFrameworkPackage, readText };

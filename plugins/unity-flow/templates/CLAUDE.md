@@ -14,7 +14,7 @@ Plugins: flow-core + unity-flow. Project config: `docs/ProjectConfig.yaml`.
 5. `/flow-core:debug <symptom>` when something breaks; `/unity-flow:polish` for feel passes
 6. `/flow-core:handoff` at the end of a session
 
-Also: `/unity-flow:check` (compile + tests in batch mode; needs the project closed in the Editor), `/flow-core:bug` (report, triage, verify, close bugs in `docs/bugs/`), `/flow-core:adr` (record decisions in `docs/adr/`; `retrofit` for decisions already in the code).
+Also: `/unity-flow:check` (compile + tests inside the open Editor through the Unity CLI; falls back to batch mode when no Editor runs), `/flow-core:bug` (report, triage, verify, close bugs in `docs/bugs/`), `/flow-core:adr` (record decisions in `docs/adr/`; `retrofit` for decisions already in the code).
 
 ## Conventions
 

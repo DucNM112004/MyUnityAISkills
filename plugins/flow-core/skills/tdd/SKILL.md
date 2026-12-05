@@ -42,5 +42,5 @@ Design for seams: in Unity, keep rules in plain C# classes that MonoBehaviours c
 
 - **Red before green.** Write the failing test, run it, see it fail for the right reason. Then write only enough code to pass.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Run the tests yourself when you can.** Go: `go test ./...`. Unity: see the `unity-testing` skill (batch-mode CLI) or ask the user to run the Test Runner and paste the result. Never claim green without a result.
+- **Run the tests yourself when you can.** Go: `go test ./...`. Unity: see the `unity-testing` skill (`unity-cli.js test` in the open Editor) or ask the user to run the Test Runner and paste the result. Never claim green without a result.
 - **Refactoring is not part of the loop.** It belongs to `/flow-core:review`.

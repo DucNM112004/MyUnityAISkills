@@ -1,5 +1,5 @@
 ---
-summary: NUnit EditMode/PlayMode tests in per-feature test assemblies; runnable in batch mode.
+summary: NUnit EditMode/PlayMode tests in per-feature test assemblies; runnable from the command line (`/unity-flow:check`).
 rules_target: tests
 ---
 
@@ -12,7 +12,7 @@ rules_target: tests
 
 ## Patterns
 
-See the `unity-testing` skill (examples and batch-mode command) and `references/feature-module.md` for asmdefs.
+See the `unity-testing` skill (examples and the command-line runner) and `references/feature-module.md` for asmdefs.
 
 ## Translate
 

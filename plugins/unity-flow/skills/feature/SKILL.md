@@ -37,7 +37,7 @@ For the next `todo` task in the table:
 | Calling the game server | `unity-backend-client` |
 | Custom inspectors, gizmos, tools for designers | `unity-editor-tools` |
 
-4. **Verify.** Run all tests for the feature, not just the new one (`/unity-flow:check` steps: `unity-batch.js compile`, then `test`); without automated tests, ask the user to compile and run the task's play-test checklist lines. Never mark a task done without a real result (batch-mode run, the user's pasted Test Runner output, or their play-test answer).
+4. **Verify.** Run all tests for the feature, not just the new one (`/unity-flow:check` steps: `unity-cli.js test` in the open Editor, which compiles first); without automated tests, ask the user to compile and run the task's play-test checklist lines. Never mark a task done without a real result (a runner result, the user's pasted Test Runner output, or their play-test answer).
 5. **Update the spec.** Task status → `done`. New tunables go into the spec's data table.
 6. **Commit** (if the user agreed to commits for this run): `feat(<feature>): <task summary>`. Otherwise list the files to commit.
 

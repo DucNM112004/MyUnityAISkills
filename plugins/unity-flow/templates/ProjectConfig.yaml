@@ -10,7 +10,8 @@ target_platforms: [Android, iOS]
 
 unity:
   version: "6000.0.0f1"              # ProjectSettings/ProjectVersion.txt
-  editor_path: ""                    # Unity.exe path; enables batch-mode tests when the project is closed
+  runner: cli                        # cli (unity-cli.js: the open Editor via Unity CLI + Pipeline package) | batch (unity-batch.js: cold, Editor closed)
+  editor_path: ""                    # Unity.exe path for the batch runner (empty = Unity Hub default for the version)
   render_pipeline: URP
   code_roots: [Assets/_Project]      # folders that hold the team's code; everything else is third-party (read-only)
 

@@ -36,7 +36,7 @@ When no built-in option fits an axis (e.g. an in-house framework the plugin does
 
 Show one table: axis → detected option → evidence → your recommendation. Add code roots, Unity version, main/integration branch, branch pattern, commit style and comment language. Ask the user to confirm or change, in one numbered round, together with:
 
-- Unity Editor path (optional, for batch-mode tests; suggest the Hub path for the detected version and check it exists).
+- Test runner: `cli` (default: compile and test inside the open Editor through the Unity CLI and the Pipeline package) or `batch` (cold batch mode, Editor closed). Report what step 3.7 will need. Editor path is optional and used only by the batch runner; suggest the Hub path for the detected version and check that it exists.
 - Dev mode: guided (default) or autonomous.
 - `testing`: if detection says there are no tests, recommend `editor-folder-tests` for projects without asmdefs (it includes a one-time verification step) or `none`, and explain the trade-off in one line.
 
@@ -50,6 +50,11 @@ Show one table: axis → detected option → evidence → your recommendation. A
 6. **Test Framework** (both modes, skip when `testing: none`): look up `com.unity.test-framework` in `Packages/packages-lock.json` (it counts when another package pulls it in, `depth` > 0); if there is no lock file, look in `Packages/manifest.json`.
    - Found: report the version and where it comes from.
    - Missing: tests cannot compile or run. Offer to add `"com.unity.test-framework": "<version>"` to `manifest.json` `dependencies`, using the version bundled with the project's editor (`<Editor>/Data/Resources/PackageManager/BuiltInPackages/com.unity.test-framework/package.json`). Edit `manifest.json` only after the user agrees; Unity resolves the package the next time the project opens. If they decline, suggest `testing: none`.
+7. **Unity CLI + Pipeline package** (when `unity.runner: cli`):
+   - CLI: `unity --version` must print 1.x. If it is missing, give the install command (Windows `irm https://unity.com/install.ps1 | iex`, macOS/Linux `curl -fsSL https://unity.com/install.sh | bash`) and let the user run it.
+   - Package: `com.unity.pipeline` in `Packages/packages-lock.json`, version 1.0.0 or later. If it is missing, offer `unity pipeline install`; if it is 0.x, offer `unity pipeline upgrade`. Both edit `manifest.json`, so run them only after the user agrees, with the project open in the Editor. Then wait with `unity status --until-ready`.
+   - The package is a development tool that runs a local server inside the Editor. Mention that once, so the team decides whether to commit the manifest line. Every member then needs the CLI to use `/unity-flow:check`.
+   - If the user declines, set `unity.runner: batch`.
 
 ## 4. CLAUDE.md
 
@@ -100,5 +105,5 @@ Mode: adopt
 ✅ docs/{features,adr,sessions}, GLOSSARY.md, standards/GIT_CONVENTIONS.md
 ⚠ Risks found: <list, or none>
 ⬜ Manual: <e.g. verify editor-folder-tests once; add team settings repo name>
-Next: /unity-flow:check to confirm batch mode works (Editor closed); adopt mode: /flow-core:adr retrofit to record the decisions already in the code; then /flow-core:grill <a small real feature> to try the loop.
+Next: /unity-flow:check with the project open in the Editor (runner: cli) to confirm compile + tests work; adopt mode: /flow-core:adr retrofit to record the decisions already in the code; then /flow-core:grill <a small real feature> to try the loop.
 ```
