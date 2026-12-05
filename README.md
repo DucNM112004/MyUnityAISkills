@@ -1,122 +1,224 @@
 # game-dev-flow
 
-A Claude Code workflow for a small game team, packaged as a plugin marketplace with three plugins:
+A Claude Code workflow for a small game team, packaged as a plugin marketplace. It takes a feature from idea to merged PR the same way every time (interview → spec → plan → test-first build with game feel → two-axis review → handoff), and adapts to each project's stack through swappable **conventions** instead of hard-coded rules.
 
-| Plugin | For | Gives you |
+| Plugin | Install in | Gives you |
 |---|---|---|
-| **flow-core** | every project | `/grill`, `/plan`, `/review`, `/debug`, `/handoff`, `/configure`, the `tdd` and `grilling` skills, the conventions engine, a session-start hook that loads project context |
-| **unity-flow** | Unity 6 client projects | `/setup` (new or adopt an existing project), `/feature`, `/polish`; Unity skills; swappable conventions (architecture, async, testing, naming…); hooks that block `.meta`/`Library` edits and lint the code Claude writes |
-| **go-flow** | Go game-server projects | `/setup`, `/feature`; skills for Go server code and API contracts; swappable conventions (router, db, realtime, contract); a hook that runs gofmt + go vet after edits |
+| **flow-core** | every project | the workflow commands, the `tdd` and `grilling` skills, the conventions engine, a session-start hook |
+| **unity-flow** | Unity 6 client projects | project setup (new or adopt), the Unity build loop and polish pass, Unity skills, Unity conventions, guard + lint hooks |
+| **go-flow** | Go game-server projects | project setup, the Go build loop, Go server and API-contract skills, Go conventions, a gofmt/vet hook |
 
-A Unity project installs **flow-core + unity-flow**. A server project installs **flow-core + go-flow**.
+Unity projects use **flow-core + unity-flow**; server projects use **flow-core + go-flow**.
+
+Version: 0.2.0 (all three plugins).
 
 ## Install
 
-Once per machine:
+Requirements: Claude Code, Node.js (hooks), Git. Unity projects: Unity 6. Server projects: Go.
+
+In Claude Code, once per machine:
 
 ```
 /plugin marketplace add <owner>/<this-repo>
 /plugin install flow-core@game-dev-flow
-/plugin install unity-flow@game-dev-flow     # in Unity projects
-/plugin install go-flow@game-dev-flow        # in server projects
+/plugin install unity-flow@game-dev-flow
+/plugin install go-flow@game-dev-flow
 ```
 
-While developing the workflow itself, add it from a local path instead: `/plugin marketplace add D:/MyUnityAISkills`.
+Install only the stack plugins you need. While working on this repo itself, add the marketplace from a local path instead: `/plugin marketplace add D:/MyUnityAISkills`.
 
-`/unity-flow:setup` and `/go-flow:setup` also write a `.claude/settings.json` into each game project that points teammates to this marketplace and enables the right plugins, so new team members get the same setup when they trust the project folder.
+Setup also writes a `.claude/settings.json` into each game project that points to this marketplace and enables the right plugins, so teammates get the same plugins when they open the project.
 
-Requirements: Claude Code, Node.js (hooks), Git. Unity projects: Unity 6. Server projects: Go.
+## Getting started
+
+### A new Unity or Go project
+
+1. Open Claude Code in the project folder (the Unity project root, or the Go module root).
+2. Run `/unity-flow:setup new` or `/go-flow:setup`. Answer one round of questions.
+3. Return to Unity so it imports the new files (Unity only).
+4. Try the loop on something small: `/flow-core:grill <feature idea>`.
+
+### An existing Unity project
+
+1. Run `/unity-flow:setup adopt`. It reads the codebase and git history, detects every convention with evidence (e.g. "UniTask in 129 files, Awaitable in 0"), and asks you to confirm in one round.
+2. It writes `docs/ProjectConfig.yaml`, generates the conventions, and appends a workflow block between `<!-- flow:begin -->` / `<!-- flow:end -->` markers to your existing `CLAUDE.md`. It **never** rewrites your CLAUDE.md and creates no folders, assemblies or code under `Assets/`.
+3. Read the risks it reports (e.g. a keystore tracked in git) and fix them yourself.
+4. Commit the workflow files in one commit, then try `/flow-core:grill` on a small real feature.
+
+For an existing Go project, `/go-flow:setup` detects the conventions the same way.
 
 ## The workflow
 
 ```
-idea ──/flow-core:grill──▶ docs/features/<name>.md (behaviour, seams, feel, contract)
+idea ──/flow-core:grill──▶ docs/features/<name>.md  (behaviour, seams, feel, contract, play-test checks)
      ──/flow-core:plan───▶ vertical-slice task table in the spec
-     ──/unity-flow:feature or /go-flow:feature──▶ test-first build, task by task
-     ──/flow-core:review─▶ standards axis + spec axis, side by side
+     ──/unity-flow:feature or /go-flow:feature──▶ build task by task: test (or play-test check) first, then code
+     ──/flow-core:review─▶ Standards axis + Spec axis, side by side
      ──PR──▶ merge
-bugs ──/flow-core:debug── feedback loop → reproduce → hypotheses → fix + regression test
-feel ──/unity-flow:polish─ pending feel rows → implement → tune
+bugs ──/flow-core:debug── feedback loop → reproduce → ranked hypotheses → fix + regression test
+feel ──/unity-flow:polish─ pending feel rows → implement → tune with the team
+stack ──/flow-core:configure── apply conventions after editing ProjectConfig
 end of session ──/flow-core:handoff──▶ docs/sessions/<date>-<topic>.md
 ```
 
-Every game project gets the same docs layout:
+### Commands (you type these)
 
-```
-CLAUDE.md                 short project rules (generated by /setup)
-.claude/flow/             generated conventions brief + lock (from /flow-core:configure)
-.claude/rules/            generated path-scoped checklists
-docs/ProjectConfig.yaml   stack + choices every skill reads
-docs/standards/           coding, naming, git conventions
-docs/features/            one spec per feature (status: specced → planned → in-progress → in-review → done)
-docs/adr/                 decisions worth remembering
-docs/sessions/            handoff notes
-docs/GLOSSARY.md          domain words
-```
+| Command | What it does |
+|---|---|
+| `/flow-core:grill <idea>` | Interviews you round by round until every decision is settled, then writes the feature spec, glossary terms and ADRs |
+| `/flow-core:plan <spec>` | Splits a spec into vertical-slice tasks, each with a seam and a test, written back into the spec |
+| `/unity-flow:feature <spec>` | Unity build loop: per task, test or play-test check first, code in the project's conventions, game feel in the same pass |
+| `/go-flow:feature <spec>` | Go build loop: contract change first, failing test, handler/service/store, `go test -race` |
+| `/flow-core:review [ref]` | Two parallel reviews of the diff: project standards (plus a code-smell baseline) and the spec |
+| `/flow-core:debug <symptom>` | Disciplined diagnosis: a tight failing loop before any theory, then hypotheses, fix and regression test |
+| `/unity-flow:polish [spec]` | Game feel pass: implement pending feel rows, tune values in data, check performance |
+| `/flow-core:handoff [next focus]` | Writes a session note to `docs/sessions/` for a teammate or the next session |
+| `/flow-core:configure [--list]` | Compiles the project's conventions; `--list` shows every axis and option |
+| `/unity-flow:setup [new\|adopt]`, `/go-flow:setup` | One-time project setup (safe to re-run; never overwrites without asking) |
 
-### Client ↔ server
+### Skills (Claude loads these automatically when relevant)
 
-The **server project owns the contract** (`contracts/`, OpenAPI or protobuf, versioned and tagged `contract-vX.Y`). The Unity client consumes a tagged copy through the `unity-backend-client` skill. A feature that spans both projects is grilled once, then built in two specs: the server spec changes the contract first; the client spec references that contract version.
+| Plugin | Skills |
+|---|---|
+| flow-core | `tdd` (red→green method, good/bad tests, faking boundaries), `grilling` (the interview method) |
+| unity-flow | `unity-architecture`, `unity-testing`, `unity-game-feel`, `unity-ugui`, `unity-debugging`, `unity-backend-client`, `unity-editor-tools` |
+| go-flow | `go-server` (layout, HTTP, persistence, real-time, debugging), `api-contract` (contract ownership and versioning) |
 
-## Changing your stack (conventions)
+### Hooks (run automatically)
 
-Skills never hard-code one way of writing code. Every stack choice is an **axis** in the project's `docs/ProjectConfig.yaml`:
+| Hook | Plugin | Does |
+|---|---|---|
+| Session start | flow-core | Shows the project config, branch, active specs and newest handoff note; warns when `ProjectConfig.yaml` changed since conventions were generated |
+| Guard (before edits) | unity-flow | Blocks edits to `.meta` files and to `Library/`, `Temp/`, `Logs/`, `obj/`, `UserSettings/` |
+| C# lint (after edits) | unity-flow | Checks only the lines Claude just wrote, only inside your code roots, against the project's lint rules; reports, never blocks |
+| Go check (after edits) | go-flow | Runs `gofmt -w` on the file and `go vet` on its package; silent when Go is not installed |
+
+## Conventions: changing your stack
+
+Skills never hard-code one way of writing code. Every stack choice is an **axis** in the project's `docs/ProjectConfig.yaml`. Unity defaults:
 
 ```yaml
 conventions:
-  architecture: dacodelaac     # so-first | dacodelaac
-  assemblies: single-assembly  # asmdef-per-feature | single-assembly
-  async: unitask               # awaitable | unitask
-  serialization: odin          # unity | odin
-  naming: serialized-plain     # underscore-private | serialized-plain
-  logging: unity-debug         # gamedebug | unity-debug
-  testing: editor-folder-tests # asmdef-tests | editor-folder-tests | none
-  ui: ugui                     # ugui
-  tweening: dotween            # none | dotween | primetween
-  haptics: nice-vibrations     # none | nice-vibrations
-  backend: ugs                 # none | rest | ugs
+  architecture: so-first           # so-first | dacodelaac
+  assemblies: asmdef-per-feature   # asmdef-per-feature | single-assembly
+  async: awaitable                 # awaitable | unitask
+  serialization: unity             # unity | odin
+  naming: underscore-private       # underscore-private | serialized-plain
+  logging: gamedebug               # gamedebug | unity-debug
+  testing: asmdef-tests            # asmdef-tests | editor-folder-tests | none
+  ui: ugui                         # ugui
+  tweening: none                   # none | dotween | primetween
+  haptics: none                    # none | nice-vibrations
+  backend: none                    # none | rest | ugs
 ```
 
-Each option is a small module (`plugins/<stack>-flow/conventions/<axis>/<option>.md`) with four sections: **Rules** (checklist), **Patterns** (canonical code), **Translate** (how to rewrite the skills' default examples) and **Detect** (how setup recognises it in an existing codebase). An optional `<option>.lint.json` adds hook lint rules.
+An existing project on the in-house framework might instead use `architecture: dacodelaac`, `assemblies: single-assembly`, `async: unitask`, `serialization: odin`, `naming: serialized-plain`, `logging: unity-debug`, `testing: editor-folder-tests`, `tweening: dotween`, `haptics: nice-vibrations`, `backend: ugs`.
+
+Go axes: `router` (stdlib | chi), `db` (postgres-sqlc | postgres-pgx | none), `realtime` (none | websocket), `contract` (openapi | protobuf).
+
+### How it works
+
+Each option is a module, `plugins/<stack>-flow/conventions/<axis>/<option>.md`, with four sections:
+
+- **Rules**: a checklist.
+- **Patterns**: canonical code for that option.
+- **Translate**: how to rewrite the skills' default examples.
+- **Detect**: how setup recognises the option in an existing codebase.
+
+An optional `<option>.lint.json` adds lint rules for the hook. `_base.md` holds rules that apply to every project of that stack.
 
 `/flow-core:configure` compiles the selected modules into the project:
 
 | Generated file | Used by |
 |---|---|
-| `.claude/flow/conventions.md` | every skill, before writing or reviewing code |
+| `.claude/flow/conventions.md` | every skill, before writing or reviewing code; it overrides the skills' examples |
 | `.claude/flow/conventions.lock.json` | hooks (lint rules, code roots) and the session-start staleness check |
-| `.claude/rules/<stack>-conventions.md` (+ tests) | Claude Code's path-scoped rules and `/flow-core:review` |
+| `.claude/rules/<stack>-conventions.md` (+ `-tests-`) | Claude Code's path-scoped rules and `/flow-core:review` |
 
-**Switch a choice:** edit one line in `conventions:`, run `/flow-core:configure`, commit the config and the generated files together. Existing code is not rewritten; configure suggests a migration spec when needed.
+Commit `docs/ProjectConfig.yaml`, `docs/conventions/`, `.claude/flow/` and `.claude/rules/` together so the whole team works from the same conventions.
 
-**Add an option for every project:** copy `conventions/_template.md` to `conventions/<axis>/<option>.md` here, fill it, bump the plugin version.
+### Common changes
 
-**Project-only option:** write `docs/conventions/<axis>.md` in the game project and set the axis to `custom`. `docs/conventions/project.md` adds project-specific rules on top of everything. Switch off a noisy lint rule with `lint.disabled: [rule-id]`.
+| You want to… | Do this |
+|---|---|
+| Switch an option (e.g. Awaitable → UniTask) | Edit one line in `conventions:`, run `/flow-core:configure`, commit. Existing code is not rewritten; configure points out contradictions in CLAUDE.md and suggests a migration spec. |
+| See every axis and option | `/flow-core:configure --list` |
+| Add an option for every project | Copy `plugins/<stack>-flow/conventions/_template.md` to `conventions/<axis>/<option>.md`, fill the four sections, bump the plugin version |
+| Add a whole new axis | Add it to that library's `_library.json` with a default, then add its option modules |
+| Use a project-only option | Write `docs/conventions/<axis>.md` in the game project and set the axis to `custom` |
+| Add project-specific rules | Write `docs/conventions/project.md` (added on top of everything; optional `project.lint.json`) |
+| Silence a noisy lint rule | `lint.disabled: [rule-id]` in `ProjectConfig.yaml`, then configure |
 
-`/unity-flow:setup adopt` detects all axes in an existing codebase (with evidence), writes the config, appends a workflow block to the existing CLAUDE.md and changes no game code.
+## What a game project looks like
+
+```
+CLAUDE.md                 project rules (new: generated; adopt: your file + a flow block)
+.claude/settings.json     team plugin settings (marketplace + enabled plugins)
+.claude/flow/             generated conventions brief + lock (commit)
+.claude/rules/            generated path-scoped checklists (commit)
+docs/ProjectConfig.yaml   stack, code roots, conventions, team settings
+docs/conventions/         project-only convention overrides (optional)
+docs/standards/           git conventions (+ coding/naming in new projects)
+docs/features/            one spec per feature: specced → planned → in-progress → in-review → done
+docs/adr/                 decisions worth remembering
+docs/sessions/            handoff notes
+docs/GLOSSARY.md          domain words; code and tests use them
+docs/GDD.md               whole-game design (Unity)
+contracts/                API contract (Go server projects own it)
+```
+
+### Client ↔ server
+
+The **server project owns the contract** (`contracts/`, OpenAPI or protobuf, versioned and tagged `contract-vX.Y`). A Unity client with `backend: rest` consumes a tagged copy through the `unity-backend-client` skill; with `backend: ugs` it talks to Unity Gaming Services and Cloud Code instead. A feature that spans both projects is grilled once, then built as two specs: the server spec changes the contract first, and the client spec references that contract version.
 
 ## Repo layout
 
 ```
 .claude-plugin/marketplace.json
 plugins/
-├── flow-core/   .claude-plugin/plugin.json, skills/, templates/, hooks/, scripts/ (incl. resolve-conventions.js)
-├── unity-flow/  .claude-plugin/plugin.json, skills/, conventions/, templates/, hooks/, scripts/
-└── go-flow/     .claude-plugin/plugin.json, skills/, conventions/, templates/, hooks/, scripts/
+├── flow-core/
+│   ├── skills/        grill, plan, tdd, grilling, review, debug, handoff, configure
+│   ├── templates/     feature-spec, adr, session, GLOSSARY, GIT_CONVENTIONS
+│   ├── scripts/       resolve-conventions.js (engine), session-start.js
+│   └── hooks/hooks.json
+├── unity-flow/
+│   ├── skills/        setup, feature, polish, unity-* knowledge skills
+│   ├── conventions/   _library.json, _base*, _template.md, <axis>/<option>.md (+ .lint.json)
+│   ├── templates/     CLAUDE.md, ProjectConfig.yaml, GDD, standards, gitignore/gitattributes
+│   ├── scripts/       unity-guard.js, csharp-lint.js
+│   └── hooks/hooks.json
+└── go-flow/
+    ├── skills/        setup, feature, go-server, api-contract
+    ├── conventions/   _library.json, _base*, <axis>/<option>.md
+    ├── templates/     CLAUDE.md, ProjectConfig.yaml, standards
+    ├── scripts/       go-check.js
+    └── hooks/hooks.json
 ```
 
-- `skills/<name>/SKILL.md`: skills with `disable-model-invocation: true` are commands you type; the others load automatically when relevant.
-- `templates/`: files `/setup` copies into game projects.
-- `hooks/hooks.json` + `scripts/*.js`: Node hooks (no jq/Python needed, Windows-safe).
+- A skill with `disable-model-invocation: true` is a command you type; the others load automatically when their description matches the task.
+- `templates/` holds files that setup copies into game projects.
+- Hooks are Node scripts (no jq or Python needed, Windows-safe). They never crash a session: on an internal error they exit quietly.
 
 ## Changing the workflow
 
-1. Edit the skill or template here.
-2. Validate: `claude plugin validate plugins/<plugin>` and `claude plugin validate .`
-3. Bump `version` in the plugin's `plugin.json`, commit, push.
-4. Teammates run `/plugin marketplace update game-dev-flow`.
+1. Edit the skill, template or convention module here. See `CLAUDE.md` for the authoring rules.
+2. After changing conventions, test the engine on a scratch project:
+   ```
+   node plugins/flow-core/scripts/resolve-conventions.js --project <scratch-project> --library plugins/unity-flow/conventions
+   ```
+3. Validate: `claude plugin validate plugins/<plugin>` and `claude plugin validate .`
+4. Bump `version` in the plugin's `plugin.json`, commit, push.
+5. Teammates run `/plugin marketplace update game-dev-flow`.
 
 Keep skills small and specific; delete what the team stops using.
+
+## Known limits
+
+- **Not yet tried in a live project:** the plugins have been validated and their scripts tested on scratch projects, not yet run end to end in a real game project.
+- **`testing: editor-folder-tests`:** assumes NUnit resolves in an `Editor` folder without an asmdef; this depends on the Test Framework version. The module includes a one-time check in the Test Runner, with fallbacks.
+- **Lint is regex-based:** it can miss things or flag false positives. `/flow-core:review` is the real check.
+- **`[UNVERIFIED]` library details:** third-party API details (WebSocket libraries, migration tools, haptics, UGS SDK method names) are marked `[UNVERIFIED]` until checked against the installed version.
+- **Team auto-enable:** the `extraKnownMarketplaces` / `enabledPlugins` format in `.claude/settings.json` should be confirmed on a teammate's machine.
 
 ## Credits
 
