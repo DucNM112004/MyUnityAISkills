@@ -32,3 +32,5 @@ google-services.json
 GoogleService-Info.plist
 # Claude local settings
 .claude/settings.local.json
+# unity-flow batch runner output
+/TestResults/

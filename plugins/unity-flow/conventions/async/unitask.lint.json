@@ -1,1 +1,23 @@
-{ "rules": [ { "id": "awaitable-in-unitask-project", "scope": "any", "pattern": "\\bAwaitable\\b", "message": "Awaitable in a UniTask project — use UniTask (async: unitask)." } ] }
+{
+  "rules": [
+    {
+      "id": "awaitable-in-unitask-project",
+      "scope": "any",
+      "pattern": "\\bAwaitable\\b",
+      "message": "Awaitable in a UniTask project — use UniTask (async: unitask)."
+    },
+    {
+      "id": "async-void",
+      "scope": "any",
+      "excludePath": "[\\\\/]Editor[\\\\/]",
+      "pattern": "\\basync\\s+void\\b",
+      "message": "async void — exceptions are lost and it cannot be cancelled; return UniTask and call .Forget(), or use async UniTaskVoid (async: unitask)."
+    },
+    {
+      "id": "task-delay-in-unitask-project",
+      "scope": "any",
+      "pattern": "\\bTask\\.(Delay|WhenAll|WhenAny|Run)\\s*\\(",
+      "message": "System.Threading.Tasks in game code — use UniTask.Delay/WhenAll/WhenAny/RunOnThreadPool (async: unitask)."
+    }
+  ]
+}

@@ -116,18 +116,18 @@ namespace MyGame.Movement.Tests
 
 ## Running tests from Claude (batch mode)
 
-If `unity.editor_path` is set in `docs/ProjectConfig.yaml` and **the project is not open in the Editor** (Unity locks a project to one instance):
+Use the runner from `/unity-flow:check` (no Editor MCP needed):
 
-```powershell
-& "<editor_path>" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults TestResults/editmode.xml -logFile TestResults/editmode.log
+```
+node "${CLAUDE_PLUGIN_ROOT}/scripts/unity-batch.js" test --platform EditMode [--filter "MyGame.Movement"]
+node "${CLAUDE_PLUGIN_ROOT}/scripts/unity-batch.js" compile
 ```
 
-- `-testPlatform PlayMode` for PlayMode tests. Add `-testFilter "MyGame.Movement"` to narrow.
-- Exit code 0 = all passed, 2 = some failed, other = run failed (read the log).
-- Results are NUnit XML: report failing test names and messages from it. Add `TestResults/` to `.gitignore`.
-- First run imports the whole project and can take minutes: run it in the background.
+- It finds Unity from `unity.editor_path` in `docs/ProjectConfig.yaml` (or `$UNITY_EDITOR`, or the Hub default for the project version), writes `TestResults/<platform>.xml` and `.log`, and prints failing tests with message and first stack frame. Exit 0 = passed, 1 = failures or compile errors, 3 = could not run.
+- **Unity locks a project to one instance.** If the project is open in the Editor the runner exits 3: offer to close the Editor, to use a second checkout (`git worktree`) with `--project`, or ask the user to run **Window → General → Test Runner → Run All** and paste the failures.
+- The first run imports the whole project and can take minutes: run it in the background.
 
-If the project is open (the usual case while working), ask the user to run **Window → General → Test Runner → Run All** and paste the failures. Never claim tests pass without a result.
+Never claim tests pass without a result.
 
 ## Test assemblies
 

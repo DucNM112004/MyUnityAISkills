@@ -1,0 +1,14 @@
+{
+  "hotMethods": [
+    "\\boverride\\s+TaskStatus\\s+OnUpdate\\s*\\("
+  ],
+  "rules": [
+    {
+      "id": "lookup-in-task-update",
+      "scope": "any",
+      "fileMustMatch": ":\\s*(Action|Conditional|Composite|Decorator)\\b",
+      "pattern": "\\b(GameObject\\.Find|FindObjectOfType|FindFirstObjectByType|FindAnyObjectByType)\\s*[<(]",
+      "message": "scene lookup in a behaviour tree task — pass it through a SharedVariable set by gameplay code (ai: behavior-designer)."
+    }
+  ]
+}

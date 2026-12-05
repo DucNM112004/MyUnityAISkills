@@ -14,6 +14,8 @@ Plugins: flow-core + unity-flow. Project config: `docs/ProjectConfig.yaml`.
 5. `/flow-core:debug <symptom>` when something breaks; `/unity-flow:polish` for feel passes
 6. `/flow-core:handoff` at the end of a session
 
+Also: `/unity-flow:check` (compile + tests in batch mode; needs the project closed in the Editor), `/flow-core:bug` (report, triage, verify, close bugs in `docs/bugs/`), `/flow-core:adr` (record decisions in `docs/adr/`; `retrofit` for decisions already in the code).
+
 ## Conventions
 
 The stack choices (architecture, async, testing, naming, logging, tweening, backend…) are in `docs/ProjectConfig.yaml → conventions`. The compiled rules and code patterns are in **`.claude/flow/conventions.md`**: read it before writing or reviewing code. It overrides the code examples inside the flow skills. To change the stack, edit `conventions:` and run `/flow-core:configure`.

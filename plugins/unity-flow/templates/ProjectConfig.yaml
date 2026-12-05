@@ -28,6 +28,9 @@ conventions:
   tweening: none                     # none | dotween | primetween
   haptics: none                      # none | nice-vibrations
   backend: none                      # none | rest | ugs
+  animation: animator                # animator | animancer
+  di: none                           # none | vcontainer
+  ai: none                           # none | behavior-designer
 
 backend:                             # details for conventions.backend
   base_url_dev: "http://localhost:8080"

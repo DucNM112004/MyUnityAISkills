@@ -1,0 +1,17 @@
+{
+  "rules": [
+    {
+      "id": "animator-parameters-in-animancer-project",
+      "scope": "any",
+      "excludePath": "[\\\\/]Editor[\\\\/]",
+      "pattern": "\\.(SetTrigger|ResetTrigger|SetBool|CrossFade|CrossFadeInFixedTime)\\s*\\(",
+      "message": "Animator Controller API in an Animancer project — play a transition on the AnimancerComponent instead (animation: animancer)."
+    },
+    {
+      "id": "shared-transition-events",
+      "scope": "any",
+      "pattern": "\\b[A-Za-z_][A-Za-z0-9_]*(Anim|Animation|Transition)\\.Events\\.(OnEnd|SetCallback|Add|AddCallback)\\b",
+      "message": "events set on a transition, which every user of that transition shares — set them on the played state: state.Events(this).OnEnd / state.Events(this, out var events) (animation: animancer)."
+    }
+  ]
+}

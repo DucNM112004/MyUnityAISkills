@@ -43,7 +43,7 @@ This writes `.claude/flow/conventions.md`, the lock file and `.claude/rules/go-c
 | `templates/CLAUDE.md` (fill `{{...}}`) | `CLAUDE.md` |
 | `templates/standards/*.md` + flow-core `templates/GIT_CONVENTIONS.md` | `docs/standards/` |
 | flow-core `templates/GLOSSARY.md` | `docs/GLOSSARY.md` |
-| — | `docs/features/`, `docs/adr/`, `docs/sessions/` with `.gitkeep` |
+| — | `docs/features/`, `docs/adr/`, `docs/bugs/`, `docs/sessions/` with `.gitkeep` |
 
 ## 4. Code skeleton (only what is missing)
 
@@ -82,5 +82,5 @@ Run `go mod tidy`, `go build ./...`, `go test ./...` and show the results.
 ✅ docs/ProjectConfig.yaml  ✅ CLAUDE.md  ✅ .claude/flow/conventions.md + rules  ✅ docs/standards (2)
 ✅ go.mod + cmd/server + internal/{config,httpapi}  ✅ contracts v1.0
 ✅ go build / go test: <result>
-Next: /flow-core:grill <first feature>
+Next: /flow-core:grill <first feature> (existing code: /flow-core:adr retrofit first)
 ```

@@ -17,6 +17,9 @@
     "ui":            { "default": "ugui",               "description": "UI system." },
     "tweening":      { "default": "none",               "description": "Tween library for feel and UI motion." },
     "haptics":       { "default": "none",               "description": "Haptics library." },
-    "backend":       { "default": "none",               "description": "What the client talks to." }
+    "backend":       { "default": "none",               "description": "What the client talks to." },
+    "animation":     { "default": "animator",           "description": "How characters are animated from code." },
+    "di":            { "default": "none",               "description": "Dependency injection container." },
+    "ai":            { "default": "none",               "description": "Enemy/NPC behaviour framework." }
   }
 }

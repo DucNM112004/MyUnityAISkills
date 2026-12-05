@@ -44,9 +44,12 @@ Show one table: axis → detected option → evidence → your recommendation. A
 
 1. `docs/ProjectConfig.yaml` from `templates/ProjectConfig.yaml` with the confirmed answers (keep the comments listing options).
 2. Project modules, if any: `docs/conventions/<axis>.md` (and `project.md` for project-only rules that don't belong to an axis, e.g. "SO managers must be registered in BaseSOListenerLauncher"). Keep them short; link to existing docs instead of copying them.
-3. Docs folders (create only what is missing): `docs/features/`, `docs/adr/`, `docs/sessions/` (each with `.gitkeep`), `docs/GLOSSARY.md` (flow-core template; in adopt mode pre-fill 5–10 domain terms you saw in the code, e.g. Boon, Chapter, Stage).
+3. Docs folders (create only what is missing): `docs/features/`, `docs/adr/`, `docs/bugs/`, `docs/sessions/` (each with `.gitkeep`), `docs/GLOSSARY.md` (flow-core template; in adopt mode pre-fill 5–10 domain terms you saw in the code, e.g. Boon, Chapter, Stage).
 4. `docs/standards/GIT_CONVENTIONS.md` from the flow-core template, **edited to match the detected git workflow** (integration branch, branch pattern, commit style). In `new` mode also copy `templates/standards/*.md`. In `adopt` mode skip them; the project's `.editorconfig`/CLAUDE.md and the conventions already define style.
 5. Run `/flow-core:configure` steps: `node "${CLAUDE_PLUGIN_ROOT}/../flow-core/scripts/resolve-conventions.js" --project . --library "${CLAUDE_PLUGIN_ROOT}/conventions"`, and fix any error it reports.
+6. **Test Framework** (both modes, skip when `testing: none`): look up `com.unity.test-framework` in `Packages/packages-lock.json` (it counts when another package pulls it in, `depth` > 0); if there is no lock file, look in `Packages/manifest.json`.
+   - Found: report the version and where it comes from.
+   - Missing: tests cannot compile or run. Offer to add `"com.unity.test-framework": "<version>"` to `manifest.json` `dependencies`, using the version bundled with the project's editor (`<Editor>/Data/Resources/PackageManager/BuiltInPackages/com.unity.test-framework/package.json`). Edit `manifest.json` only after the user agrees; Unity resolves the package the next time the project opens. If they decline, suggest `testing: none`.
 
 ## 4. CLAUDE.md
 
@@ -69,7 +72,7 @@ Skip this whole section in adopt mode: adopt mode creates no folders, assemblies
 - Create the code root (`Assets/_Project/` by default) with `Core/`, `Features/`, `Scenes/`, `Settings/`.
 - If `assemblies: asmdef-per-feature`: `Core/Scripts/{Root}.Core.asmdef` and its EditMode test assembly (templates in `unity-architecture` → `references/feature-module.md`).
 - If `logging: gamedebug`: `GameDebug.cs` from the `unity-debugging` skill, and tell the user how to add the `ENABLE_LOGS` define for development builds.
-- Recommend (don't silently add) missing packages: Input System, Test Framework. Mark package advice `[VERIFIED: source]` or `[UNVERIFIED]`.
+- Recommend (don't silently add) missing packages: Input System (Test Framework is handled in step 3). Mark package advice `[VERIFIED: source]` or `[UNVERIFIED]`.
 
 ## 6. Git and team settings
 
@@ -97,5 +100,5 @@ Mode: adopt
 ✅ docs/{features,adr,sessions}, GLOSSARY.md, standards/GIT_CONVENTIONS.md
 ⚠ Risks found: <list, or none>
 ⬜ Manual: <e.g. verify editor-folder-tests once; add team settings repo name>
-Next: /flow-core:grill <a small real feature> to try the loop.
+Next: /unity-flow:check to confirm batch mode works (Editor closed); adopt mode: /flow-core:adr retrofit to record the decisions already in the code; then /flow-core:grill <a small real feature> to try the loop.
 ```
