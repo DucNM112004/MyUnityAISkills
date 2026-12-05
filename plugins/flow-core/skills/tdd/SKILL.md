@@ -9,6 +9,8 @@ TDD is the red → green loop. This skill makes that loop produce tests worth ke
 
 Read `docs/GLOSSARY.md` (if it exists) so test names match the project's domain language, and respect ADRs in `docs/adr/` for the area you touch.
 
+**Project conventions win.** If `.claude/flow/conventions.md` exists, its `testing` section decides where tests live, which seams are testable and what replaces a test when none is possible (e.g. a play-test checklist line written *before* the code). Red-before-green still applies to that check.
+
 ## What a good test is
 
 Tests verify behaviour through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification ("player cannot double-jump after landing") and survives refactors because it doesn't care about internal structure.

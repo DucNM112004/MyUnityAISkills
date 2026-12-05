@@ -1,0 +1,15 @@
+{
+  "stack": "go",
+  "codeRootsKey": "go.code_roots",
+  "defaultCodeRoots": ["."],
+  "rulesFile": "go-conventions.md",
+  "rulesPaths": ["{root}/**/*.go"],
+  "testRulesFile": "go-tests-conventions.md",
+  "testRulesPaths": ["{root}/**/*_test.go"],
+  "axes": {
+    "router":   { "default": "stdlib",        "description": "HTTP routing." },
+    "db":       { "default": "postgres-sqlc", "description": "Persistence and data access." },
+    "realtime": { "default": "none",          "description": "Real-time transport." },
+    "contract": { "default": "openapi",       "description": "Client-server contract format." }
+  }
+}

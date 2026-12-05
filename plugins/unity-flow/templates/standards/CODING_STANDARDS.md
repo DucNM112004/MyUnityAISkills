@@ -1,6 +1,8 @@
 # C# Coding Standards (Unity)
 
-The checklist version of these rules is `.claude/rules/unity-code.md`. This file explains the shape of the code.
+> Stack-specific code rules (architecture, async, naming, logging…) come from `.claude/flow/conventions.md` and win over this file. This file covers formatting and general shape for projects that chose the default conventions.
+
+The checklist version is the generated `.claude/rules/unity-conventions.md`. This file explains the shape of the code.
 
 ## Formatting
 
@@ -67,7 +69,7 @@ public sealed class PlayerHealth : MonoBehaviour
 
 ## Async
 
-- Unity 6: `async Awaitable` / `Awaitable<T>`. If `unity.async_pattern: UniTask`, use `UniTask` with the same rules.
+- Unity 6: `async Awaitable` / `Awaitable<T>` (or `UniTask` when `conventions.async: unitask`), same rules.
 - Every async method takes a `CancellationToken` as its last parameter.
 - MonoBehaviours pass `destroyCancellationToken`; long-lived services own a `CancellationTokenSource` and cancel it on dispose.
 - Catch `OperationCanceledException` at the top-level `async void` entry point only.

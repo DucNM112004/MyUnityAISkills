@@ -1,6 +1,6 @@
 # Go Coding Standards
 
-Baseline: [Effective Go](https://go.dev/doc/effective_go), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) and the Google Go Style Guide. This file records our choices; the checklist is `.claude/rules/go-code.md`.
+Baseline: [Effective Go](https://go.dev/doc/effective_go), [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) and the Google Go Style Guide. This file records our choices; the checklist is the generated `.claude/rules/go-conventions.md`.
 
 ## Layout
 

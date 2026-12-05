@@ -6,6 +6,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 function readStdin() {
@@ -25,6 +26,21 @@ function main() {
     .filter(l => l.trim() && !l.trim().startsWith('#'))
     .slice(0, 40);
   out.push('', '`docs/ProjectConfig.yaml`:', '```yaml', ...config, '```');
+
+  const lockPath = path.join(root, '.claude', 'flow', 'conventions.lock.json');
+  const configText = fs.readFileSync(configPath, 'utf8').replace(/\r\n/g, '\n');
+  if (fs.existsSync(lockPath)) {
+    let lock = {};
+    try { lock = JSON.parse(fs.readFileSync(lockPath, 'utf8')); } catch { /* treated as stale */ }
+    const sha1 = crypto.createHash('sha1').update(configText).digest('hex');
+    if (lock.configSha1 !== sha1) {
+      out.push('', '⚠ `docs/ProjectConfig.yaml` changed since conventions were generated. ' +
+        'Ask the user to run `/flow-core:configure` before writing code; until then `.claude/flow/conventions.md` may be outdated.');
+    }
+    out.push('', 'Conventions in force: `.claude/flow/conventions.md` — read it before writing or reviewing code; it overrides flow skill examples.');
+  } else if (/^conventions:/m.test(configText)) {
+    out.push('', '⚠ Conventions are declared but not generated yet: ask the user to run `/flow-core:configure`.');
+  }
 
   try {
     const branch = execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'],

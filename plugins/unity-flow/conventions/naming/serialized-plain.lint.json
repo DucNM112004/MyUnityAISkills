@@ -1,0 +1,1 @@
+{ "rules": [ { "id": "serialized-field-underscore", "scope": "any", "pattern": "\\[SerializeField[^\\]]*\\]\\s*(private\\s+|protected\\s+)?[\\w<>\\[\\],.?]+\\s+_\\w+\\s*[;=]", "message": "serialized field with _ prefix — this project uses plain camelCase for serialized fields (naming: serialized-plain)." } ] }

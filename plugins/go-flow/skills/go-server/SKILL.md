@@ -5,7 +5,7 @@ description: How this team builds Go game servers — project layout, domain/ser
 
 # Go Server
 
-Read `docs/ProjectConfig.yaml` (`go.*`, `contract.*`), `docs/standards/CODING_STANDARDS.md` and `.claude/rules/go-code.md` first. Check the Go version in `go.mod` before using newer standard-library features.
+Read `.claude/flow/conventions.md` (the project's compiled router/db/realtime/contract choices; it overrides the examples here), `docs/ProjectConfig.yaml` and `docs/standards/CODING_STANDARDS.md` first. Check the Go version in `go.mod` before using newer standard-library features.
 
 ## Shape
 

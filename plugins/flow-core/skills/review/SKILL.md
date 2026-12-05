@@ -42,6 +42,7 @@ Collect every file that says how code should be written:
 - `CLAUDE.md`
 - `.claude/rules/*.md` (path-scoped rules: include only those whose `paths` match files in the diff)
 - `docs/standards/*.md` (coding, naming, git conventions)
+- `.claude/flow/conventions.md` (the project's compiled stack conventions; its Rules sections are the hard standards for this axis)
 - Relevant ADRs in `docs/adr/`
 
 On top of what the project documents, the Standards axis always carries the **smell baseline** below (Fowler, _Refactoring_, ch. 3). Two rules bind it:

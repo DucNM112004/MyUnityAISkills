@@ -11,7 +11,7 @@ Spec and task: $ARGUMENTS. If no spec is given, list specs with status `planned`
 
 ## 0. Preconditions
 
-- Read the spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, `.claude/rules/` and related ADRs.
+- Read the spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, `.claude/flow/conventions.md`, `.claude/rules/` and related ADRs. Conventions override the examples in go-flow skills.
 - The spec needs a task table (`/flow-core:plan`) and, if clients are involved, an **API contract** section.
 - Branch `feature/<spec-name>`; set the spec status to `in-progress`.
 - `go version` works. If not, stop and ask the user to install Go.

@@ -1,39 +1,45 @@
-# Project configuration read by every flow-core / unity-flow skill.
-# Keep values accurate: skills branch on them instead of guessing.
+# Project configuration read by every flow-core / unity-flow skill and hook.
+# Change the stack by editing "conventions:" and running /flow-core:configure.
+# List the available options with /flow-core:configure --list.
 
-project_name: "MyGame"              # PascalCase of this becomes the root namespace (MyGame)
-stack: unity                         # flow-core uses this to pick stack-specific steps
-genre: ""                            # e.g. "hyper-casual puzzle", "mid-core RPG"
-target_platforms: [Android, iOS]     # Android, iOS, StandaloneWindows64, WebGL, ...
+project_name: "MyGame"              # PascalCase of this is the root namespace unless root_namespace is set
+root_namespace: ""                   # e.g. GodsSlayer (empty = derived from project_name)
+stack: unity
+genre: ""
+target_platforms: [Android, iOS]
 
 unity:
-  version: "6000.0.0f1"              # exact Editor version (ProjectSettings/ProjectVersion.txt)
-  editor_path: ""                    # full path to Unity.exe, enables batch-mode tests from Claude
-  render_pipeline: URP               # URP | HDRP | Built-in
-  scripting_backend: IL2CPP
-  ui_system: uGUI                    # uGUI (default) | UIToolkit | Mixed
-  input: InputSystem                 # new Input System only
-  async_pattern: Awaitable           # Awaitable | UniTask
-  folder_root: Assets/_Project
+  version: "6000.0.0f1"              # ProjectSettings/ProjectVersion.txt
+  editor_path: ""                    # Unity.exe path; enables batch-mode tests when the project is closed
+  render_pipeline: URP
+  code_roots: [Assets/_Project]      # folders that hold the team's code; everything else is third-party (read-only)
 
-architecture:
-  pattern: so-first                  # so-first: ScriptableObject data + event channels + plain C# logic
-  logic_in_plain_csharp: true        # MonoBehaviours stay thin; rules live in testable classes
-
-feel_tools:
+# One option per axis. Each option is a module in the unity-flow plugin (conventions/<axis>/<option>.md),
+# or "custom" with your own docs/conventions/<axis>.md. A docs/conventions/<axis>.md always wins.
+conventions:
+  architecture: so-first             # so-first | dacodelaac
+  assemblies: asmdef-per-feature     # asmdef-per-feature | single-assembly
+  async: awaitable                   # awaitable | unitask
+  serialization: unity               # unity | odin
+  naming: underscore-private         # underscore-private | serialized-plain
+  logging: gamedebug                 # gamedebug | unity-debug
+  testing: asmdef-tests              # asmdef-tests | editor-folder-tests | none
+  ui: ugui                           # ugui
   tweening: none                     # none | dotween | primetween
-  camera: custom                     # custom | cinemachine
-  audio: unity                       # unity | fmod | wwise
-  haptics: none                      # none | nice-vibrations | custom
+  haptics: none                      # none | nice-vibrations
+  backend: none                      # none | rest | ugs
 
-backend:
-  enabled: false                     # true if the client talks to a server
+backend:                             # details for conventions.backend
   base_url_dev: "http://localhost:8080"
-  transport: http                    # http | websocket | both
-  contract_format: openapi           # openapi (JSON over HTTP) | protobuf
-  contract_source: ""                # where the server project's contract lives (repo URL/path + version tag)
-  contract_copy: Assets/_Project/Core/Scripts/Contracts   # generated/copied client DTOs
+  contract_source: ""                # rest: server repo + contract tag; ugs: Cloud Code solution path
+  contract_copy: ""                  # rest: where client DTOs live
+
+lint:
+  disabled: []                       # lint rule ids to switch off for this project, e.g. [legacy-input]
 
 team:
-  ai_mode: guided                    # guided: confirm key decisions | autonomous: proceed, pause only for destructive actions
-  main_branch: main
+  ai_mode: guided                    # guided | autonomous
+  main_branch: main                  # branch features merge into (e.g. dev)
+  branch_pattern: "feature/<name>"   # e.g. "<Owner>/<name>"
+  commit_style: conventional         # conventional | free
+  comment_language: English          # language for code comments / debug messages

@@ -69,6 +69,12 @@ Sensation: <weight / sharpness / elasticity / friction / …>. Integrate: **now*
 
 Persistence, migrations, idempotency, rate limits, logs/metrics to add.
 
+## Play-test checklist
+
+Manual checks for behaviour no automated test covers (feel, scene wiring, device-only). Written before the code, ticked after a real run.
+
+- [ ] <steps> → <expected result>
+
 ## Tasks
 
 _Filled by `/flow-core:plan`._

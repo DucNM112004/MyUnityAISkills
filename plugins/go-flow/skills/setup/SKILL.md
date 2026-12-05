@@ -19,22 +19,28 @@ Run `go version`. If Go is missing, tell the user to install it from https://go.
 
 Ask in one numbered round, with your recommended default for each:
 
-1. Module path (default: $ARGUMENTS, or `github.com/<org>/<folder>`).
-2. Router: standard library `net/http` with method patterns (default) or chi.
-3. Real-time: none (default) or WebSocket.
-4. Database: Postgres + sqlc (default), Postgres + hand-written pgx, or none yet.
-5. Contract format: OpenAPI/JSON (default for REST) or protobuf (real-time-heavy games).
-6. Who consumes the contract (e.g. the Unity client repo) and how they receive it (git tag, submodule, package).
-7. Dev mode: guided (default) or autonomous.
+If the folder already has a `go.mod` and code, this is an **adopt**: detect each convention axis from the `## Detect` sections of the modules in `${CLAUDE_PLUGIN_ROOT}/conventions/` (list them with `node "${CLAUDE_PLUGIN_ROOT}/../flow-core/scripts/resolve-conventions.js" --library "${CLAUDE_PLUGIN_ROOT}/conventions" --list`), present what you found with evidence, never replace an existing CLAUDE.md (append a `<!-- flow:begin -->…<!-- flow:end -->` workflow block instead) and skip the code skeleton in step 4.
 
-Write `docs/ProjectConfig.yaml` from `templates/ProjectConfig.yaml`.
+Ask in one numbered round, with your recommended default (or detected value) for each:
+
+1. Module path (default: $ARGUMENTS, or `github.com/<org>/<folder>`).
+2. Conventions: `router` (stdlib | chi), `db` (postgres-sqlc | postgres-pgx | none), `realtime` (none | websocket), `contract` (openapi | protobuf). A project-only choice can be `custom` with its own `docs/conventions/<axis>.md`.
+3. Who consumes the contract (e.g. the Unity client repo) and how they receive it (git tag, submodule, package).
+4. Dev mode: guided (default) or autonomous.
+
+Write `docs/ProjectConfig.yaml` from `templates/ProjectConfig.yaml`, then generate the conventions:
+
+```
+node "${CLAUDE_PLUGIN_ROOT}/../flow-core/scripts/resolve-conventions.js" --project . --library "${CLAUDE_PLUGIN_ROOT}/conventions"
+```
+
+This writes `.claude/flow/conventions.md`, the lock file and `.claude/rules/go-conventions.md` / `go-tests-conventions.md`.
 
 ## 3. Docs, rules and standards
 
 | Source | Target |
 |---|---|
 | `templates/CLAUDE.md` (fill `{{...}}`) | `CLAUDE.md` |
-| `templates/rules/*.md` | `.claude/rules/` |
 | `templates/standards/*.md` + flow-core `templates/GIT_CONVENTIONS.md` | `docs/standards/` |
 | flow-core `templates/GLOSSARY.md` | `docs/GLOSSARY.md` |
 | — | `docs/features/`, `docs/adr/`, `docs/sessions/` with `.gitkeep` |
@@ -73,7 +79,7 @@ Run `go mod tidy`, `go build ./...`, `go test ./...` and show the results.
 ## 6. Report
 
 ```
-✅ docs/ProjectConfig.yaml  ✅ CLAUDE.md  ✅ .claude/rules (2)  ✅ docs/standards (2)
+✅ docs/ProjectConfig.yaml  ✅ CLAUDE.md  ✅ .claude/flow/conventions.md + rules  ✅ docs/standards (2)
 ✅ go.mod + cmd/server + internal/{config,httpapi}  ✅ contracts v1.0
 ✅ go build / go test: <result>
 Next: /flow-core:grill <first feature>

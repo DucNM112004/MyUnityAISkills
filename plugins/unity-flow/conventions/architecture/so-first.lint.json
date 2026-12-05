@@ -1,0 +1,12 @@
+{
+  "hotMethods": ["\\bvoid\\s+(Update|FixedUpdate|LateUpdate)\\s*\\("],
+  "rules": [
+    {
+      "id": "public-field",
+      "scope": "any",
+      "excludePath": "[\\\\/]Tests?[\\\\/]",
+      "pattern": "^\\s*public\\s+(?!(static|const|readonly|override|abstract|virtual|class|struct|enum|interface|event|delegate|record|partial|sealed|async|extern|implicit|explicit|operator)\\b)[\\w<>\\[\\],.?\\s]+\\s+\\w+\\s*(=[^;{}]*)?;\\s*$",
+      "message": "public field — use [SerializeField] private with a read-only property (architecture: so-first)."
+    }
+  ]
+}

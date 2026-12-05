@@ -1,4 +1,5 @@
-# Project configuration read by every flow-core / go-flow skill.
+# Project configuration read by every flow-core / go-flow skill and hook.
+# Change the stack by editing "conventions:" and running /flow-core:configure (--list shows options).
 
 project_name: "game-server"
 stack: go
@@ -6,20 +7,25 @@ module_path: "github.com/<org>/game-server"   # go.mod module path
 
 go:
   version: "1.23"                    # minimum Go version (go.mod `go` directive)
-  http_router: stdlib                # stdlib (net/http ServeMux with method patterns) | chi
-  realtime: none                     # none | websocket
-  database: postgres                 # postgres | none (add others via ADR)
-  db_access: sqlc                    # sqlc | pgx (hand-written queries)
+  code_roots: ["."]                 # folders with the team's Go code
   cache: none                        # none | redis
   config: env                        # env vars (12-factor), loaded once at startup
   logging: slog                      # log/slog, JSON in prod
   lint: golangci-lint                # golangci-lint | vet-only
 
 contract:
-  format: openapi                    # openapi (JSON over HTTP) | protobuf
   path: contracts/                   # this project OWNS the contract
   version: "1.0"                     # bump minor for additive changes, major for breaking
   consumers: ["unity client"]        # who must be told about contract changes
+
+conventions:
+  router: stdlib                     # stdlib | chi
+  db: postgres-sqlc                  # postgres-sqlc | postgres-pgx | none
+  realtime: none                     # none | websocket
+  contract: openapi                  # openapi | protobuf
+
+lint:
+  disabled: []
 
 deploy:
   target: docker                     # docker | binary

@@ -1,0 +1,29 @@
+{
+  "hotMethods": [
+    "\\bvoid\\s+(Update|FixedUpdate|LateUpdate)\\s*\\(",
+    "\\boverride\\s+void\\s+(EarlyTick|Tick|LateTick|FixedTick)\\s*\\("
+  ],
+  "rules": [
+    {
+      "id": "unity-message-in-basemono",
+      "scope": "any",
+      "fileMustMatch": ":\\s*(BaseMono|BaseSO|State)\\b",
+      "pattern": "\\bvoid\\s+(OnEnable|OnDisable|Update|FixedUpdate|LateUpdate)\\s*\\(",
+      "message": "Unity message in a BaseMono/BaseSO subclass — override DoEnable/DoDisable/ListenEvents/StopListenEvents/Tick instead (architecture: dacodelaac)."
+    },
+    {
+      "id": "instantiate-instead-of-pools",
+      "scope": "any",
+      "excludePath": "[\\\\/]Editor[\\\\/]",
+      "pattern": "\\b(Object\\.)?(Instantiate|Destroy)\\s*\\(",
+      "fileMustMatch": ":\\s*(BaseMono|BaseSO|State)\\b",
+      "message": "Instantiate/Destroy in gameplay code — use pools.Spawn/pools.Despawn unless this is one-time setup (architecture: dacodelaac)."
+    },
+    {
+      "id": "playerprefs",
+      "scope": "any",
+      "pattern": "\\bPlayerPrefs\\.",
+      "message": "PlayerPrefs — persist through GameData.Get/Set keyed by Id (architecture: dacodelaac)."
+    }
+  ]
+}

@@ -1,75 +1,80 @@
 ---
 name: setup
-description: Set up a Unity client project for the flow workflow — ProjectConfig, CLAUDE.md, rules, standards, docs folders, Unity folder structure, Core assembly, GameDebug and git files. User-invoked once per project (safe to re-run; never overwrites without asking).
-argument-hint: "[project name]"
+description: Set up a Unity project for the flow workflow. "new" mode scaffolds a fresh project; "adopt" mode fits the workflow to an existing codebase by detecting its conventions without changing any game code. Writes ProjectConfig, docs, CLAUDE.md workflow section and generated conventions. User-invoked once per project; safe to re-run.
+argument-hint: "[new|adopt] [project name]"
 disable-model-invocation: true
 ---
 
 # /unity-flow:setup
 
-Run from the Unity project root (the folder containing `Assets/`, `Packages/`, `ProjectSettings/`). Templates live in `${CLAUDE_PLUGIN_ROOT}/templates/`; shared ones in the flow-core plugin's `templates/` folder (sibling plugin: `${CLAUDE_PLUGIN_ROOT}/../flow-core/templates/`; if that path does not exist, find the installed flow-core plugin folder, or tell the user to install `flow-core`).
+Arguments: $ARGUMENTS
 
-**Never overwrite an existing file silently.** If a target exists, show a short diff summary and ask: keep, replace, or merge.
+Run from the Unity project root (the folder containing `Assets/`, `Packages/`, `ProjectSettings/`). Plugin templates: `${CLAUDE_PLUGIN_ROOT}/templates/`; convention modules: `${CLAUDE_PLUGIN_ROOT}/conventions/`; shared templates: the flow-core plugin's `templates/` (`${CLAUDE_PLUGIN_ROOT}/../flow-core/templates/`; if missing, locate the installed flow-core plugin or ask the user to install it).
 
-## 1. Check the folder
+**Never overwrite an existing file silently.** If a target exists, summarise the difference and ask: keep, replace or merge.
 
-- Confirm `Assets/` and `ProjectSettings/ProjectVersion.txt` exist. If not, ask the user to create the project in Unity Hub (Unity 6, URP template recommended) and point you at it, then stop.
-- Read the Editor version from `ProjectSettings/ProjectVersion.txt`.
+## 0. Pick the mode
 
-## 2. ProjectConfig (ask once, in one round)
+- `adopt` if the user said so, or the project already has team code: more than ~50 `.cs` files outside third-party folders, or an existing `CLAUDE.md`.
+- `new` otherwise.
 
-Ask the user in a single numbered round, with your recommended default for each:
+State the mode and why, then continue. If `Assets/` or `ProjectSettings/ProjectVersion.txt` is missing, ask the user to create the project in Unity Hub first and stop.
 
-1. Project name (default: $ARGUMENTS or the folder name) → root namespace = PascalCase of it.
-2. Genre and target platforms.
-3. Async pattern: Awaitable (default) or UniTask (only if already installed).
-4. Tween library: none (default) / DOTween / PrimeTween. Camera: custom / Cinemachine.
-5. Does this client talk to a backend? If yes: transport (http / websocket), contract format (openapi / protobuf), where the server project's contract lives.
-6. Full path to the Unity Editor executable (optional; enables batch-mode test runs by Claude). Suggest the Unity Hub default, e.g. `C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe`, and check it exists.
-7. Dev mode: guided (default) or autonomous.
+## 1. Detect (both modes; adopt mode relies on it)
 
-Write `docs/ProjectConfig.yaml` from `templates/ProjectConfig.yaml` with the answers.
+Gather evidence instead of asking for facts you can find. Read:
 
-## 3. Docs, rules and standards
+- `ProjectSettings/ProjectVersion.txt`, `Packages/manifest.json`, existing `CLAUDE.md`, `README.md`, `.editorconfig`, `.gitignore`.
+- **Code roots:** folders with the team's code vs third-party (Asset Store, SDKs, `Plugins/`). Existing `CLAUDE.md` often says it. Count `.cs` files per top-level `Assets/` folder.
+- **Each convention axis:** list the options with `node "${CLAUDE_PLUGIN_ROOT}/../flow-core/scripts/resolve-conventions.js" --library "${CLAUDE_PLUGIN_ROOT}/conventions" --list`, then for every axis read each option module's `## Detect` section and test its signals with Grep/Glob over the code roots (counts, not impressions: e.g. "UniTask in 129 files, Awaitable in 0").
+- **Git:** default branch (`git symbolic-ref refs/remotes/origin/HEAD`), integration branch (e.g. `dev`), branch naming (`git branch -a`), commit message style (`git log --format=%s -30`), number of active authors.
+- **Risks to mention once:** tracked secrets (`git ls-files` for `*.keystore`, `*.jks`, `.env`, service-account keys), huge binaries, `.claude/settings.local.json` in the wrong folder. Report only; never delete or move them yourself.
 
-| Source | Target |
-|---|---|
-| `templates/CLAUDE.md` (fill `{{...}}` placeholders) | `CLAUDE.md` |
-| `templates/rules/*.md` | `.claude/rules/` |
-| `templates/standards/*.md` + flow-core `templates/GIT_CONVENTIONS.md` | `docs/standards/` |
-| `templates/GDD.md` | `docs/GDD.md` |
-| flow-core `templates/GLOSSARY.md` | `docs/GLOSSARY.md` |
-| — | empty `docs/features/`, `docs/adr/`, `docs/sessions/` (add a `.gitkeep`) |
+When no built-in option fits an axis (e.g. an in-house framework the plugin doesn't know), plan a project module: `docs/conventions/<axis>.md` written from `${CLAUDE_PLUGIN_ROOT}/conventions/_template.md` by reading the framework's base classes. Value `custom`.
 
-## 4. Unity folders and Core assembly
+## 2. Confirm in one round
 
-Create (only what is missing):
+Show one table: axis → detected option → evidence → your recommendation. Add code roots, Unity version, main/integration branch, branch pattern, commit style and comment language. Ask the user to confirm or change, in one numbered round, together with:
 
+- Unity Editor path (optional, for batch-mode tests; suggest the Hub path for the detected version and check it exists).
+- Dev mode: guided (default) or autonomous.
+- `testing`: if detection says there are no tests, recommend `editor-folder-tests` for projects without asmdefs (it includes a one-time verification step) or `none`, and explain the trade-off in one line.
+
+## 3. Write the configuration
+
+1. `docs/ProjectConfig.yaml` from `templates/ProjectConfig.yaml` with the confirmed answers (keep the comments listing options).
+2. Project modules, if any: `docs/conventions/<axis>.md` (and `project.md` for project-only rules that don't belong to an axis, e.g. "SO managers must be registered in BaseSOListenerLauncher"). Keep them short; link to existing docs instead of copying them.
+3. Docs folders (create only what is missing): `docs/features/`, `docs/adr/`, `docs/sessions/` (each with `.gitkeep`), `docs/GLOSSARY.md` (flow-core template; in adopt mode pre-fill 5–10 domain terms you saw in the code, e.g. Boon, Chapter, Stage).
+4. `docs/standards/GIT_CONVENTIONS.md` from the flow-core template, **edited to match the detected git workflow** (integration branch, branch pattern, commit style). In `new` mode also copy `templates/standards/*.md`. In `adopt` mode skip them; the project's `.editorconfig`/CLAUDE.md and the conventions already define style.
+5. Run `/flow-core:configure` steps: `node "${CLAUDE_PLUGIN_ROOT}/../flow-core/scripts/resolve-conventions.js" --project . --library "${CLAUDE_PLUGIN_ROOT}/conventions"`, and fix any error it reports.
+
+## 4. CLAUDE.md
+
+- **No CLAUDE.md** (new mode): create it from `templates/CLAUDE.md`, filling the placeholders.
+- **Existing CLAUDE.md** (adopt mode): **never replace or restructure it.** Append (or refresh, if present) one block between markers, taken from the `## Workflow` part of `templates/CLAUDE.md`:
+
+```markdown
+<!-- flow:begin -->
+## Workflow (flow plugins)
+...
+<!-- flow:end -->
 ```
-Assets/_Project/
-├── Core/Scripts/{Root}.Core.asmdef
-├── Core/Scripts/Debug/GameDebug.cs           ← from the unity-debugging skill
-├── Core/Scripts/Events/                      ← event channels from unity-architecture
-├── Core/Tests/EditMode/{Root}.Core.Tests.EditMode.asmdef
-├── Features/
-├── Scenes/
-└── Settings/
-```
 
-Use the asmdef templates in the `unity-architecture` skill's `references/feature-module.md`. Do not create `.meta` files; Unity generates them on refresh.
+Then point out any line in the existing CLAUDE.md that contradicts the generated conventions, and ask how to resolve it. Don't edit those lines yourself.
 
-Add `ENABLE_LOGS` to Scripting Define Symbols for development: tell the user the exact place (Project Settings → Player → Other Settings → Scripting Define Symbols, per platform) or create `Assets/_Project/Core/Editor/DefineSymbols.cs` with a menu item that adds it via `PlayerSettings.SetScriptingDefineSymbols(NamedBuildTarget...)`.
+## 5. New mode only: scaffold
 
-## 5. Packages
+Skip this whole section in adopt mode: adopt mode creates no folders, assemblies or code under `Assets/`.
 
-Check `Packages/manifest.json`. Recommend (do not silently add) missing essentials: `com.unity.inputsystem`, `com.unity.test-framework`, `com.unity.textmeshpro` (built into uGUI in Unity 6: check before suggesting). Third-party tween libraries come from the Asset Store/OpenUPM: give the user the install step instead of editing the manifest blindly. Mark package advice `[VERIFIED: source]` or `[UNVERIFIED]`.
+- Create the code root (`Assets/_Project/` by default) with `Core/`, `Features/`, `Scenes/`, `Settings/`.
+- If `assemblies: asmdef-per-feature`: `Core/Scripts/{Root}.Core.asmdef` and its EditMode test assembly (templates in `unity-architecture` → `references/feature-module.md`).
+- If `logging: gamedebug`: `GameDebug.cs` from the `unity-debugging` skill, and tell the user how to add the `ENABLE_LOGS` define for development builds.
+- Recommend (don't silently add) missing packages: Input System, Test Framework. Mark package advice `[VERIFIED: source]` or `[UNVERIFIED]`.
 
-## 6. Git
+## 6. Git and team settings
 
-- If not a git repo: `git init`, default branch `main`.
-- `.gitignore` from `templates/gitignore.txt`, `.gitattributes` from `templates/gitattributes.txt` (merge with existing ones).
-- Tell the user to run `git lfs install` once and to configure UnityYAMLMerge (show the two `git config` lines for their Editor path).
-- Add team plugin settings to `.claude/settings.json` so teammates get the same plugins (merge if it exists):
+- New mode: `git init` if needed; `.gitignore`/`.gitattributes` from `templates/gitignore.txt` / `gitattributes.txt` (merge with existing). Adopt mode: only suggest missing ignore lines (e.g. `.claude/settings.local.json`, `TestResults/`).
+- Team plugin settings in the root `.claude/settings.json` (merge if present; ask for `<owner>/<workflow-repo>`, skip if the user installs plugins manually):
 
 ```json
 {
@@ -80,15 +85,17 @@ Check `Packages/manifest.json`. Recommend (do not silently add) missing essentia
 }
 ```
 
-Ask the user for `<owner>/<workflow-repo>`; skip this block if they install plugins manually.
-
-- Do not commit automatically. Show `git status` and suggest: `chore: set up flow workflow`.
+- Do not commit. Show `git status` and suggest one commit for the workflow files, e.g. `chore: adopt flow workflow` (or the project's own commit style).
 
 ## 7. Report
 
 ```
-✅ docs/ProjectConfig.yaml   ✅ CLAUDE.md   ✅ .claude/rules (2)
-✅ docs/standards (3)        ✅ docs/GDD.md ✅ Assets/_Project + Core asmdef + GameDebug
-⬜ ENABLE_LOGS define (manual step)   ⬜ git lfs install
-Next: return to Unity so it imports the new files, then /flow-core:grill <first feature>
+Mode: adopt
+✅ docs/ProjectConfig.yaml (11 axes: architecture=dacodelaac, async=unitask, …)
+✅ .claude/flow/conventions.md + lock, .claude/rules/unity-conventions.md
+✅ CLAUDE.md workflow block appended (existing content untouched)
+✅ docs/{features,adr,sessions}, GLOSSARY.md, standards/GIT_CONVENTIONS.md
+⚠ Risks found: <list, or none>
+⬜ Manual: <e.g. verify editor-folder-tests once; add team settings repo name>
+Next: /flow-core:grill <a small real feature> to try the loop.
 ```

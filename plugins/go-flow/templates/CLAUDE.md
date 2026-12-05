@@ -25,7 +25,8 @@ Go {{GO_VERSION}}, module `{{MODULE_PATH}}`. Project config: `docs/ProjectConfig
 - No global mutable state. Dependencies are passed in through constructors (`main` wires everything).
 - No secrets in code or logs. Config comes from environment variables.
 - Contract changes are versioned: additive = minor bump, breaking = major bump + ADR + client coordination.
-- Detailed rules: `.claude/rules/` and `docs/standards/`. gofmt and go vet run automatically after edits (go-flow hook).
+- Stack choices (router, db, realtime, contract) are in `docs/ProjectConfig.yaml → conventions`; compiled rules and patterns in `.claude/flow/conventions.md` (read before writing code). Change the stack: edit `conventions:` and run `/flow-core:configure`.
+- gofmt and go vet run automatically after edits (go-flow hook).
 
 ## Verification
 

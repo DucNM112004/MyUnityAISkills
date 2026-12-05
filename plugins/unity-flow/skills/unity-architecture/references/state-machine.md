@@ -157,7 +157,7 @@ private async void Start()
 ```
 
 - Every async state method respects the token. `async void` only at this top level, with the cancellation catch.
-- With `unity.async_pattern: UniTask`, replace `Awaitable` with `UniTask` and `Awaitable.FromAsyncOperation(op, ct)` with `op.ToUniTask(cancellationToken: ct)`.
+- With `conventions.async: unitask`, replace `Awaitable` with `UniTask` and `Awaitable.FromAsyncOperation(op, ct)` with `op.ToUniTask(cancellationToken: ct)`.
 
 ## 3. UI screen flow
 

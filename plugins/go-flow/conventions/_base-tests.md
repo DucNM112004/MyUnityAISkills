@@ -1,9 +1,9 @@
 ---
-paths:
-  - "**/*_test.go"
+summary: Test rules for every Go server project.
+rules_target: tests
 ---
 
-# Go test rules
+## Rules
 
 - One Gherkin scenario in the feature spec → at least one test or table case. Put the scenario title in the case name.
 - Table-driven tests with `t.Run(tt.name, ...)` for variations of one behaviour.

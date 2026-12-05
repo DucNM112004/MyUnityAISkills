@@ -2,8 +2,8 @@
 
 ## Access
 
-- `db_access: sqlc` → write SQL in `internal/store/postgres/queries/*.sql`, generate typed Go with `sqlc generate`, wrap generated code in a store that implements the domain `Store` interface.
-- `db_access: pgx` → hand-written queries with `pgxpool`, always with `$1` placeholders.
+- `conventions.db: postgres-sqlc` → write SQL in `internal/store/postgres/queries/*.sql`, generate typed Go with `sqlc generate`, wrap generated code in a store that implements the domain `Store` interface.
+- `conventions.db: postgres-pgx` → hand-written queries with `pgxpool`, always with `$1` placeholders.
 - The domain package never imports pgx/sqlc types. The store converts rows to domain types.
 
 ## Migrations

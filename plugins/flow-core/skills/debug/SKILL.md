@@ -10,7 +10,7 @@ A discipline for hard bugs. Skip phases only when explicitly justified.
 
 Symptom: $ARGUMENTS
 
-Read `docs/ProjectConfig.yaml` for the stack, `docs/GLOSSARY.md` (if it exists) for a mental model of the modules, and ADRs in `docs/adr/` for the area you touch. For Unity, also load the `unity-debugging` skill; for Go, the `go-server` skill's debugging notes.
+Read `docs/ProjectConfig.yaml` for the stack, `docs/GLOSSARY.md` (if it exists) for a mental model of the modules, and ADRs in `docs/adr/` for the area you touch. For Unity, also load the `unity-debugging` skill; for Go, the `go-server` skill's debugging notes. If `.claude/flow/conventions.md` exists, follow it (logging style, where a regression test can live).
 
 ## Redact
 
