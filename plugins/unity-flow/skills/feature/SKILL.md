@@ -36,6 +36,7 @@ For the next `todo` task in the table:
 | Screens, HUD, popups, lists | `unity-ugui` |
 | Calling the game server | `unity-backend-client` |
 | Custom inspectors, gizmos, tools for designers | `unity-editor-tools` |
+| Wiring references into scenes/prefabs (`[SerializeField]`, components) | `unity-scene-wiring` |
 
 4. **Verify.** Run all tests for the feature, not just the new one (`/unity-flow:check` steps: `unity-cli.js test` in the open Editor, which compiles first); without automated tests, ask the user to compile and run the task's play-test checklist lines. Never mark a task done without a real result (a runner result, the user's pasted Test Runner output, or their play-test answer).
 5. **Update the spec.** Task status → `done`. New tunables go into the spec's data table.
@@ -64,5 +65,5 @@ When all tasks are done:
 ## Rules for this loop
 
 - One task at a time; don't start the next until the current one is green.
-- Never edit `.meta` files, scenes or prefabs by hand-writing YAML. For scene/prefab wiring, tell the user exactly what to drag where, or write an editor menu script that does it with `Undo` support.
+- Never edit `.meta` files, scenes or prefabs by hand-writing YAML. For scene/prefab wiring, use `unity-scene-wiring`: when a live Editor exposes `script eval`, wire the references yourself and read them back to verify; otherwise fall back to telling the user exactly what to drag where, or an editor menu script with `Undo` support.
 - If the spec turns out wrong or incomplete, stop and fix the spec with the user (mini `/flow-core:grill`), then continue.

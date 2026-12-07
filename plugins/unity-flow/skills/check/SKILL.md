@@ -69,4 +69,4 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/unity-batch.js" parse-results TestResults/ed
 ## Limits
 
 - The live runner drives one Editor per project, so pass `--project <path>` when several projects are open. Two open Editors can both claim port 7800; `unity status` shows which one is reachable.
-- Runtime inspection (scene hierarchy, components, screenshots, play mode) is available through `unity command` (`unity command --query <term>` searches the commands). Use it only for reading state unless the user asked for changes.
+- Runtime inspection (scene hierarchy, components, screenshots, play mode) is available through `unity command` (`unity command --query <term>` searches the commands). Use it for reading state here; for *changing* scenes or prefabs (wiring references, adding components) use `unity-scene-wiring`, which drives the same Editor with `script eval`.

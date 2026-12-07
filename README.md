@@ -10,7 +10,7 @@ It does two things:
 | Plugin | Version | Install in | Gives you |
 |---|---|---|---|
 | **flow-core** | 0.3.1 | every project | workflow commands (`grill`, `plan`, `review`, `debug`, `bug`, `adr`, `handoff`, `configure`), `tdd` and `grilling` skills, the conventions engine, a session-start hook |
-| **unity-flow** | 0.4.0 | Unity 6 client projects | setup (new or adopt), build loop, polish pass, compile/test runner (inside the open Editor via the Unity CLI, or batch mode), 9 Unity skills, 14 convention axes, guard + C# lint hooks |
+| **unity-flow** | 0.5.0 | Unity 6 client projects | setup (new or adopt), build loop, polish pass, compile/test runner (inside the open Editor via the Unity CLI, or batch mode), live scene/prefab wiring, 10 Unity skills, 14 convention axes, guard + C# lint hooks |
 | **go-flow** | 0.3.0 | Go game-server projects | setup, build loop, `go-server` and `api-contract` skills, 4 convention axes, gofmt/vet hook |
 
 A Unity project installs **flow-core + unity-flow**. A server project installs **flow-core + go-flow**.
@@ -249,6 +249,7 @@ Claude loads these automatically when the task matches. Every Unity skill first 
 | `unity-debugging` | unity-flow | GameDebug wrapper, Editor/player logs, common Unity failure causes |
 | `unity-backend-client` | unity-flow | typed API clients, UnityWebRequest with cancellation, auth, retries, error-code mapping |
 | `unity-editor-tools` | unity-flow | custom inspectors, property drawers, editor windows, gizmos, with SerializedProperty and Undo |
+| `unity-scene-wiring` | unity-flow | wire `[SerializeField]` references and components into scenes/prefabs by driving the live Editor with `script eval`, with read-back verification and a drag-instruction fallback |
 | `unity-addressables` | unity-flow | handle ownership (one owner releases each handle), ref-counted loader, `InstantiateAsync`/`ReleaseInstance`, scenes, labels, download size, catalog updates, leak hunting; `references/editor-tools.md` for building Addressables tools (groups, entries, labels, `BuildPlayerContent`) |
 | `unity-performance` | unity-flow | mobile profiling: frame budgets, Profiler on device, `ProfilerMarker`, an in-game `ProfilerRecorder` overlay, GC hunting, Memory Profiler diffs, Frame Debugger, fix catalogue; `references/mobile-checklist.md` for release passes |
 | `go-server` | go-flow | layout, handlers and middleware, config, slog, graceful shutdown, Postgres, WebSocket, debugging |
@@ -377,7 +378,7 @@ plugins/
 │   ├── scripts/     resolve-conventions.js (engine), session-start.js
 │   └── hooks/hooks.json
 ├── unity-flow/
-│   ├── skills/      setup, feature, polish, check + 9 unity-* knowledge skills
+│   ├── skills/      setup, feature, polish, check + 10 unity-* knowledge skills
 │   ├── conventions/ _library.json, _base.md/.lint.json, _template.md, 14 axes
 │   ├── templates/   CLAUDE.md, ProjectConfig.yaml, GDD.md, standards/, gitignore, gitattributes
 │   ├── scripts/     unity-guard.js, csharp-lint.js, unity-cli.js, unity-batch.js
