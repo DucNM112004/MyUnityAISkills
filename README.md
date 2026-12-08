@@ -2,7 +2,7 @@
 
 A library of Claude Code skills for a small game team. It is not a plugin: each project installs only the skills it needs into its own `.claude/skills/`, and commits them so the whole team gets the same ones.
 
-The workflow skills run every feature the same way, in any stack: interview → design → slice → test-first build → two-axis review → handoff, plus bug reports, ADRs and a debugging discipline. They know nothing about a specific engine or language. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
+The workflow skills run every feature the same way, in any stack: interview → design → slice → test-first build → two-axis review → handoff. They know nothing about a specific engine or language. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
 
 ## Install into a project
 
@@ -11,9 +11,9 @@ Requirements: Node.js 18+, Git, and a local clone of this repo.
 ```
 node install.js --list                                 # skills, presets, the hook
 node install.js <project> workflow --hook              # the feature workflow + session-start hook
-node install.js <project> diagnose bugs                # add single skills later
+node install.js <project> tdd                          # add single skills later
 node install.js <project> --update                     # refresh after pulling this repo
-node install.js <project> --remove bugs
+node install.js <project> --remove handoff
 ```
 
 - Skills a skill depends on are installed with it (`build` brings `tdd` and `design`).
@@ -27,21 +27,20 @@ Then, in the project: `/setup`, and try the loop on a small feature with `/grill
 | Skill | Type | Needs | What it does | Writes |
 |---|---|---|---|---|
 | `setup` | command | grilling | One-time setup: detects stack and build/test commands, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
-| `grill` | command | setup, grilling, adr | Interviews you round by round until every decision is settled | `docs/features/<name>.md`, glossary, ADRs |
+| `grill` | command | setup, grilling | Interviews you round by round until every decision is settled | `docs/features/<name>.md`, glossary, ADRs |
 | `design` | command | grilling | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
 | `slice` | command | design | Vertical-slice tasks along the design, each with a seam and a test | task table in the spec |
 | `build` | command | tdd, design | Test-first build loop with the project's own commands | code, tests, spec status |
 | `review` | command | — | Standards axis + Spec axis (incl. design drift); small diffs inline, large ones in two sub-agents | review report |
 | `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<topic>.md` |
-| `diagnose` | command | — | Builds a failing loop before any theory, ranks hypotheses, fixes, adds a regression test | fix + test |
-| `bugs` | command | — | `report`, `triage`, `verify`, `close` bug reports | `docs/bugs/BUG-NNNN-<title>.md` |
-| `adr` | command | — | `new` or `retrofit` architecture decision records | `docs/adr/` |
 | `tdd` | knowledge | — | Red→green in vertical slices, good vs bad tests, faking boundaries | — |
 | `grilling` | knowledge | — | The round-based interview method | — |
 
 Presets: `workflow` (setup, grill, design, slice, build, review, handoff) and `all`.
 
-`slice`, `bugs` and `diagnose` have these names because `/plan`, `/bug` and `/debug` are Claude Code built-in commands.
+`slice` has that name because `/plan` is a Claude Code built-in command.
+
+ADRs (`docs/adr/NNNN-*.md`) are plain files: `/grill`, `/design` and `/build` write one when a decision is costly to reverse, and every phase reads the ones for the area it touches.
 
 ## The workflow
 
@@ -52,8 +51,6 @@ idea  ──/grill───▶ docs/features/<name>.md   behaviour, scope, size,
       ──/build───▶ per task: failing test (or play-test check) → code → project build/test commands
       ──/review──▶ Standards review + Spec review (incl. design drift), side by side
       ──PR──▶ merge
-bug   ──/bugs report──▶ docs/bugs/BUG-NNNN-*.md ──/diagnose──▶ fix + regression test ──/bugs verify, close
-docs  ──/adr new | retrofit──▶ docs/adr/NNNN-*.md
 end   ──/handoff──▶ docs/sessions/<date>-<topic>.md (shown to the next session by the hook)
 ```
 
@@ -100,6 +97,5 @@ Authoring rules are in [`CLAUDE.md`](CLAUDE.md). Edit the skill, update `skills.
 
 Built from ideas in these MIT-licensed projects, adapted for this team:
 
-- [mattpocock/skills](https://github.com/mattpocock/skills): grilling, TDD, two-axis code review, bug diagnosis, handoff
+- [mattpocock/skills](https://github.com/mattpocock/skills): grilling, TDD, two-axis code review, handoff
 - [devdavv/unity-ai-workflow](https://github.com/devdavv/unity-ai-workflow): feature loop with game feel, ProjectConfig
-- [IdoCohen560/claude-unity-game-studio](https://github.com/IdoCohen560/claude-unity-game-studio): the ideas for bug reports and ADR retrofit

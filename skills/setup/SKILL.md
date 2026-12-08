@@ -27,7 +27,7 @@ Ask in one `grilling`-format round, each question with your detected value as th
 ## 3. Write
 
 - `docs/ProjectConfig.yaml` from `.claude/skills/setup/templates/ProjectConfig.yaml`.
-- `docs/features/`, `docs/adr/`, `docs/bugs/`, `docs/sessions/` (add `.gitkeep` to empty ones).
+- `docs/features/`, `docs/adr/`, `docs/sessions/` (add `.gitkeep` to empty ones).
 - `docs/GLOSSARY.md` from `.claude/skills/setup/templates/GLOSSARY.md`, if missing.
 - `docs/standards/GIT_CONVENTIONS.md` from `.claude/skills/setup/templates/GIT_CONVENTIONS.md`, if missing. Add the stack's never-commit folders to its last section.
 - `CLAUDE.md`: if it exists, propose appending a short **Workflow** section (the command order below and "project config: `docs/ProjectConfig.yaml`"). If it doesn't, suggest running `/init` first. Never overwrite it.
@@ -40,5 +40,4 @@ Run `commands.build` and `commands.test` once if set, and record whether they wo
 
 - The workflow: `/grill` → `/design` (size M/L) → `/slice` → `/build` → `/review` → `/handoff`.
 - Stack knowledge lives in the project, not in the workflow skills: rules in `CLAUDE.md`, `.claude/rules/` and `docs/standards/`; reusable how-tos as project skills in `.claude/skills/<name>/SKILL.md`. Write them when a real feature needs one, not up front.
-- Existing codebase: `/adr retrofit` records the decisions already in the code.
 - Commit `docs/`, `.claude/skills/`, `.claude/settings.json` (if the session-start hook was installed) and any `CLAUDE.md` change in one commit, so teammates get the same skills.

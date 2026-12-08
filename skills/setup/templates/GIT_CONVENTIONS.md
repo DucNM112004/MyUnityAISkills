@@ -21,7 +21,7 @@ Branch from `main`, keep branches short-lived (days, not weeks), rebase or merge
 
 - Types: `feat`, `fix`, `refactor`, `test`, `perf`, `docs`, `chore`, `build`, `ci`.
 - Scope: the feature or module, e.g. `feat(double-jump): add coyote time`, `fix(wallet): reject negative spend`.
-- A `fix` commit names the root cause in the body (from `/diagnose`).
+- A `fix` commit names the root cause in the body.
 - Commit specs, ADRs and session notes with the code they describe.
 
 ## Pull requests

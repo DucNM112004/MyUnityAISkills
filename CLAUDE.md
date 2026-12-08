@@ -14,7 +14,7 @@ Stack knowledge (Unity, Go, …) does **not** live here yet. It is written insid
 ## When editing this repo
 
 - Command skills (the user types `/name`) have `disable-model-invocation: true`; knowledge skills don't, and their `description` must say when to use them.
-- Skill names must not clash with Claude Code built-ins (`plan`, `bug`, `debug`, `review`-like names: check first). That is why the workflow uses `/slice`, `/bugs`, `/diagnose`.
+- Skill names must not clash with Claude Code built-ins (`plan`, `bug`, `debug`, `review`-like names: check first). That is why the workflow uses `/slice` instead of `/plan`.
 - Skills write for Claude, in English, imperative and specific. Keep SKILL.md under ~300 lines; move detail to `references/`.
 - A skill refers to its own files and to other skills' files by the installed path, `.claude/skills/<name>/...`. If it reads or calls another skill, add that skill to its `requires` in `skills.json`.
 - **No stack dependency** in the workflow skills: never assume an engine or language. Stack facts come from the project: `docs/ProjectConfig.yaml` (`stack`, `kind`, `commands`), `CLAUDE.md`, `.claude/rules/`, `docs/standards/`, project skills. Code examples may use any language, labelled as examples.

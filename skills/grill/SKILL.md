@@ -42,7 +42,7 @@ When the frontier is empty and the user confirms shared understanding:
 1. Copy `.claude/skills/grill/templates/feature-spec.md` to `docs/features/<kebab-name>.md` and fill every section from the answers. Delete sections that do not apply to this project's `kind` (say "n/a" only if a reader would otherwise wonder).
 2. Write each behaviour as a Gherkin scenario. These become tests, so make every Then observable at an agreed seam.
 3. New domain terms → add to `docs/GLOSSARY.md` (create from `.claude/skills/setup/templates/GLOSSARY.md` if missing).
-4. A decision that is hard to reverse, surprising, or a real trade-off → write an ADR with `.claude/skills/adr/templates/adr.md` as `docs/adr/NNNN-<kebab-title>.md` (next free number). Do not write ADRs for obvious choices.
+4. A decision that is hard to reverse, surprising, or a real trade-off → write an ADR with `.claude/skills/grill/templates/adr.md` as `docs/adr/NNNN-<kebab-title>.md` (next free number). Do not write ADRs for obvious choices.
 5. Set the spec's `Size` and status `specced`. Leave `## Design` empty.
 
 ## 4. Finish
