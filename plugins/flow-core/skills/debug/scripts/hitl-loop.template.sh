@@ -31,11 +31,11 @@ capture() {
 
 # --- edit below ---------------------------------------------------------
 
-step "Open the Unity project, load the Gameplay scene and press Play."
+step "Start the game and load the level where the bug happens."
 
 capture ERRORED "Double-tap Jump right after landing. Did the player jump twice? (y/n)"
 
-capture ERROR_MSG "Paste any Console error (or 'none'):"
+capture ERROR_MSG "Paste any error from the log (or 'none'):"
 
 # --- edit above ---------------------------------------------------------
 

@@ -1,0 +1,16 @@
+# Project configuration read by every flow-core skill and hook. Written by /flow-core:setup.
+
+project_name: "my-game"
+stack: ""                 # free text, e.g. "Unity 6 + uGUI" or "Go 1.23 + Postgres"
+kind: client              # client | server | tool  (client: specs cover game feel; server: specs cover ops)
+code_roots: ["."]         # folders with the team's code
+
+commands:                 # how Claude builds and tests; empty = ask the user to run it
+  build: ""               # e.g. "go build ./..."
+  test: ""                # whole suite
+  test_one: ""            # one test, {name} is replaced, e.g. "go test ./... -run {name}"
+  lint: ""
+
+team:
+  ai_mode: guided         # guided: pause after each task | autonomous: pause only for destructive actions or ambiguity
+  main_branch: main

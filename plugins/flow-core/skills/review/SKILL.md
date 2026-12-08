@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Two-axis review of changes since a fixed point (commit, branch, tag or merge-base): Standards (does the code follow this project's documented rules?) and Spec (does it match the feature spec in docs/features/?). Runs both reviews in parallel sub-agents and reports them side by side. User-invoked before committing or opening a PR."
+description: "Two-axis review of changes since a fixed point (commit, branch, tag or merge-base): Standards (does the code follow this project's documented rules?) and Spec (does it match the feature spec in docs/features/?). Reports both axes side by side; also checks the code matches the spec's chosen design. User-invoked before committing or opening a PR."
 argument-hint: "[fixed point, default: merge-base with main] [spec path]"
 disable-model-invocation: true
 ---
@@ -10,7 +10,7 @@ Two-axis review of the changes since a fixed point:
 - **Standards**: does the code conform to this project's documented rules?
 - **Spec**: does the code faithfully implement the feature spec?
 
-Both axes run as **parallel sub-agents** with fresh context so they don't pollute each other, then this skill aggregates their findings.
+Large diffs run each axis in its own sub-agent so they don't pollute each other; small diffs are reviewed inline (step 4).
 
 Arguments: $ARGUMENTS
 
@@ -18,13 +18,13 @@ Arguments: $ARGUMENTS
 
 ### 1. Pin the fixed point
 
-Use the fixed point the user gave (SHA, branch, tag, `HEAD~3`…). If none, use the merge-base with `main` (or `develop` if the project's `docs/standards/GIT_CONVENTIONS.md` says features branch from it).
+Use the fixed point the user gave (SHA, branch, tag, `HEAD~3`…). If none, use the merge-base with `team.main_branch` from `docs/ProjectConfig.yaml` (default `main`).
 
 The diff is `git diff --merge-base <fixed-point>` plus untracked files (`git ls-files --others --exclude-standard`). List commits with `git log <fixed-point>..HEAD --oneline`.
 
 Confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty before going further. A bad ref or empty diff fails here, not inside two sub-agents.
 
-Unity projects: ignore `*.meta`, `Library/`, `*.unity`/`*.prefab` YAML noise in the code review; mention scene/prefab changes only as a list.
+Ignore generated and serialized-asset noise (engine metadata files, scene/prefab/asset YAML, lock files) in the code review; mention those changes only as a list.
 
 ### 2. Identify the spec
 
@@ -42,42 +42,19 @@ Collect every file that says how code should be written:
 - `CLAUDE.md`
 - `.claude/rules/*.md` (path-scoped rules: include only those whose `paths` match files in the diff)
 - `docs/standards/*.md` (coding, naming, git conventions)
-- `.claude/flow/conventions.md` (the project's compiled stack conventions; its Rules sections are the hard standards for this axis)
 - Relevant ADRs in `docs/adr/`
 
-On top of what the project documents, the Standards axis always carries the **smell baseline** below (Fowler, _Refactoring_, ch. 3). Two rules bind it:
+On top of those, the Standards axis carries the smell baseline in `${CLAUDE_PLUGIN_ROOT}/skills/review/references/smells.md` (judgement calls, project rules override). Pass its **path**, not its text, to a sub-agent.
 
-- **The project overrides.** A documented standard always wins; where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Skip anything tooling already enforces (gofmt, hooks).
+### 4. Run both axes
 
-- **Mysterious Name**: a name that doesn't reveal what it does or holds. → rename; if no honest name comes, the design is murky.
-- **Duplicated Code**: the same logic shape in more than one hunk or file. → extract the shared shape.
-- **Feature Envy**: a method that reaches into another object's data more than its own. → move it to the data.
-- **Data Clumps**: the same few fields/params keep travelling together. → bundle them into one type.
-- **Primitive Obsession**: a primitive standing in for a domain concept. → give it a small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs. → polymorphism or one shared map.
-- **Shotgun Surgery**: one logical change forces scattered edits. → gather what changes together.
-- **Divergent Change**: one file edited for several unrelated reasons. → split by reason to change.
-- **Speculative Generality**: abstraction or hooks the spec doesn't need. → inline until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation. → hide the walk behind one method.
-- **Middle Man**: a class that mostly delegates. → call the real target.
-- **Refused Bequest**: a subtype that ignores most of what it inherits. → composition.
+**Small diff** (under ~300 changed lines, excluding generated/asset files): review both axes yourself in this context, one after the other, with the same briefs below. Sub-agents start cold and re-read everything, so they only pay off on big diffs.
 
-### 4. Spawn both sub-agents in parallel
+**Large diff:** spawn two sub-agents in one message and aggregate what they return. Each prompt gets the diff commands, the commit list and its brief; the Standards one also gets the standards file paths and the smell baseline path.
 
-Issue both calls together and aggregate what they return.
+**Standards brief:** "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline smell, named, with the hunk quoted. Separate hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
 
-**Standards sub-agent prompt** includes:
-
-- Both diff commands and the commit list.
-- The standards files from step 3 **plus the smell baseline pasted in full** (it has no other access).
-- The brief: "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline smell, named, with the hunk quoted. Separate hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
-
-**Spec sub-agent prompt** includes:
-
-- Both diff commands and the commit list.
-- The spec path.
-- The brief: "Report: (a) scenarios or requirements missing or partial, including Gherkin scenarios with no matching test; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong. For Unity specs, check every Feel-table row is implemented or filed as pending. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Under 400 words."
+**Spec brief:** "Report: (a) scenarios or requirements missing or partial, including Gherkin scenarios with no matching test; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong; (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. If the spec has a Game feel table, check every row is implemented or filed as pending. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Under 400 words."
 
 ### 5. Aggregate
 

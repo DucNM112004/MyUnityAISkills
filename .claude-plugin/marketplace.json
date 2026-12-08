@@ -1,22 +1,12 @@
 {
   "name": "game-dev-flow",
-  "description": "Claude Code workflow for a small game team: shared habits (flow-core) plus stack plugins for Unity clients (unity-flow) and Go servers (go-flow).",
+  "description": "Claude Code workflow for a small game team: one stack-agnostic plugin (flow-core) that runs every feature the same way.",
   "owner": { "name": "DucNguyen2004" },
   "plugins": [
     {
       "name": "flow-core",
       "source": "./plugins/flow-core",
-      "description": "Stack-agnostic workflow: grill, plan, tdd, review, debug, handoff, ADRs and session-start context."
-    },
-    {
-      "name": "unity-flow",
-      "source": "./plugins/unity-flow",
-      "description": "Unity 6 + uGUI client workflow: project setup, feature loop with game feel, polish, Unity skills and guard hooks."
-    },
-    {
-      "name": "go-flow",
-      "source": "./plugins/go-flow",
-      "description": "Go server workflow: project setup, feature loop, API contracts, Go skills and gofmt/vet hooks."
+      "description": "Stack-agnostic workflow: setup, grill, design, plan, build, review, debug, bugs, ADRs, handoff and session-start context."
     }
   ]
 }

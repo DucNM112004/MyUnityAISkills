@@ -2,8 +2,8 @@
 
 Fake at **system boundaries** only:
 
-- Network (the game backend from Unity; third-party APIs from Go)
-- Databases and caches (Go: prefer an in-memory fake of your own store interface; real DB only in tagged integration tests)
+- Network (the game backend from the client; third-party APIs from the server)
+- Databases and caches (prefer an in-memory fake of your own store interface; real DB only in separate integration tests)
 - Time and randomness
 - Platform services (ads, IAP, push, file system when awkward)
 
@@ -11,7 +11,7 @@ Don't fake:
 
 - Your own classes or packages
 - Internal collaborators
-- Unity engine types you could just create (`new GameObject()`, `ScriptableObject.CreateInstance<T>()`)
+- Engine or framework types you can just construct in a test
 
 Prefer hand-written fakes over mocking libraries: they read like real implementations and don't couple tests to call order.
 
@@ -20,7 +20,7 @@ Prefer hand-written fakes over mocking libraries: they read like real implementa
 **1. Inject the boundary**
 
 ```csharp
-// Unity: logic takes the boundary as an interface
+// C#: logic takes the boundary as an interface
 public interface IClock { float Now { get; } }
 
 public sealed class Cooldown
@@ -60,12 +60,12 @@ func (s *memStore) Save(_ context.Context, p Player) error { s.m[p.ID] = p; retu
 // GOOD: each operation is independently fakeable
 public interface IShopApi
 {
-    Awaitable<ShopCatalog> GetCatalog(CancellationToken ct);
-    Awaitable<PurchaseResult> Buy(string itemId, CancellationToken ct);
+    Task<ShopCatalog> GetCatalog(CancellationToken ct);
+    Task<PurchaseResult> Buy(string itemId, CancellationToken ct);
 }
 
 // BAD: fakes need conditional logic on the path
-public interface IApi { Awaitable<string> Send(string path, string body, CancellationToken ct); }
+public interface IApi { Task<string> Send(string path, string body, CancellationToken ct); }
 ```
 
 Specific interfaces mean each fake returns one shape, no conditional setup, and it is obvious which operations a test exercises.

@@ -15,14 +15,14 @@ An ADR records **one** decision that is costly to reverse: a framework, a packag
 
 ## retrofit [path]
 
-Goal: make the decisions that are already in the code explicit, so new teammates and Claude stop re-litigating them. Scope: `path` if given, else the project's code roots (`unity.code_roots` / `go.code_roots` in `docs/ProjectConfig.yaml`) plus manifests.
+Goal: make the decisions that are already in the code explicit, so new teammates and Claude stop re-litigating them. Scope: `path` if given, else `code_roots` in `docs/ProjectConfig.yaml` plus manifests.
 
 ### 1. Gather evidence (read-only)
 
-- Manifests and lock files: `Packages/manifest.json`, `Packages/` embedded packages, `Assets/Plugins/`, `go.mod`, `package.json`.
-- Project settings that encode decisions: `ProjectSettings/ProjectSettings.asset` (scripting backend, API level, input system), render pipeline asset, `.asmdef` layout, Addressables groups, `contracts/`.
+- Manifests, lock files and vendored libraries (whatever the stack uses: `package.json`, `go.mod`, `*.csproj`, an engine's package manifest, plugin folders).
+- Project and build settings that encode decisions (engine settings, module/assembly layout, content-loading setup, `contracts/`).
 - Code patterns: base classes most types derive from, how events and data flow, how async and DI are done, how saving and networking work. Count occurrences so the evidence is concrete (`212 classes derive from BaseMono`).
-- If `.claude/flow/conventions.md` exists, each chosen convention axis is a candidate ADR; reuse its evidence.
+- `CLAUDE.md`, `.claude/rules/` and `docs/standards/`: each rule there that encodes a costly-to-reverse choice is a candidate ADR.
 - `git log --diff-filter=A --format='%h %ad %an' --date=short -- <file>` on the key files dates a decision and names who made it. Treat it as a hint only.
 
 ### 2. Propose a list (do not write yet)
@@ -32,8 +32,8 @@ Show a table and let the user pick, merge or drop rows:
 ```
 | # | Decision | Evidence | Confidence |
 |---|---|---|---|
-| 1 | Use Dacodelaac BaseMono/BaseSO lifecycle instead of Unity messages | 212 BaseMono subclasses; Ticker drives Tick | high |
-| 2 | Load content through Addressables, not Resources | com.unity.addressables 2.9.1; 0 Resources.Load calls | high |
+| 1 | All gameplay objects derive from `BaseMono` and tick from one `Ticker` | 212 subclasses; 0 direct update loops | high |
+| 2 | Load content through the async asset system, never by path at runtime | package 2.9.1 in manifest; 0 path-based loads | high |
 ```
 
 Aim for the 5–12 decisions that matter. Confidence is `low` when the evidence is mixed, for example two patterns coexist. Ask about those instead of guessing which one is intended.
@@ -46,14 +46,14 @@ Write each ADR with:
 
 - `Status: accepted (retrofitted YYYY-MM-DD)` and `Date:` the original date if known, else `unknown`.
 - **Context**: the forces as far as known.
-- **Decision**: what the code does, stated as a rule ("All gameplay components derive from BaseMono and use Tick, not Update").
+- **Decision**: what the code does, stated as a rule ("All gameplay objects derive from BaseMono and use Tick, not their own update loop").
 - **Evidence**: file paths and counts from step 1, so a reader can check it.
 - **Consequences**: include the costs visible in the code today (for example lint rules that exist because of it, workarounds).
 
 ### 4. Index and link
 
 - Add every ADR to `docs/adr/README.md`: `| NNNN | Title | Status | Date |`.
-- Where a decision matches a convention axis, mention the ADR next to that axis in `docs/ProjectConfig.yaml` as a comment (`architecture: dacodelaac  # ADR-0001`).
+- Where a rule in `CLAUDE.md` or `docs/standards/` states the decision, add `(ADR-NNNN)` next to it.
 - Report: the paths written and the rows the user dropped or left for later.
 
 ## new <title>
@@ -61,7 +61,7 @@ Write each ADR with:
 1. Ask what forced the decision now, the options considered (at least two) and the trade-offs. If this is still open, write `Status: proposed` and list the open questions.
 2. Write the ADR and update the index.
 3. If it replaces an older ADR, set the old one to `superseded by NNNN` and link both ways. Never delete or rewrite an accepted ADR's decision; supersede it.
-4. If the decision changes a convention axis, tell the user to edit `conventions:` in `docs/ProjectConfig.yaml` and run `/flow-core:configure`.
+4. If the decision changes a project rule, propose the exact edit to `CLAUDE.md`, `.claude/rules/` or `docs/standards/`.
 
 ## Rules
 

@@ -1,1 +1,0 @@
-{ "rules": [ { "id": "unitask-in-awaitable-project", "scope": "any", "pattern": "\\bUniTask\\b", "message": "UniTask in an Awaitable project — use Awaitable (async: awaitable)." } ] }

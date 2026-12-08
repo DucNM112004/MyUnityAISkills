@@ -51,7 +51,7 @@ Priority is separate: `P1` fix now, `P2` this milestone, `P3` backlog. Default P
 ## verify BUG-NNNN
 
 1. Read the bug and the fix (linked commit or PR, or `git log --grep BUG-NNNN`).
-2. Re-run the evidence that proves it: the regression test (Unity: `/unity-flow:check test --filter <test>`; Go: `go test ./... -run <Test>`), and give the user the original repro steps to replay when the bug is only reproducible by playing.
+2. Re-run the evidence that proves it: the regression test (`commands.test_one` from `docs/ProjectConfig.yaml`), and give the user the original repro steps to replay when the bug is only reproducible by playing.
 3. Record the result under **Verification** with the date, build or commit and who checked. Passed → `Status: verified`. Failed → `Status: open` again, with what still happens.
 
 ## close BUG-NNNN

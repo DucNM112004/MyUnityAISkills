@@ -1,14 +1,15 @@
 # game-dev-flow (workflow repo)
 
-This repo is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with three plugins in `plugins/`: `flow-core` (stack-agnostic), `unity-flow` (Unity 6 + uGUI client) and `go-flow` (Go server). It is not a game project.
+This repo is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one plugin: `plugins/flow-core`, a stack-agnostic workflow. It is not a game project.
+
+Stack knowledge (Unity, Go, …) does **not** live here. It is written inside each game project (`CLAUDE.md`, `.claude/rules/`, `docs/standards/`, `.claude/skills/`) when a real feature needs it. A stack plugin may be added later, built from that project experience, not copied from other repositories.
 
 ## When editing this repo
 
-- Skills are `plugins/<plugin>/skills/<name>/SKILL.md`. User-typed commands have `disable-model-invocation: true`; knowledge skills don't, and their `description` must say when to use them.
+- Skills are `plugins/flow-core/skills/<name>/SKILL.md`. User-typed commands have `disable-model-invocation: true`; knowledge skills don't, and their `description` must say when to use them.
 - Skills write for Claude, in English, imperative and specific. Keep SKILL.md under ~300 lines; move detail to `references/`.
-- Files that game projects receive live in `plugins/<plugin>/templates/` and are copied by that plugin's `setup` skill. Shared templates live in `plugins/flow-core/templates/`.
-- Cross-plugin references use skill names (`unity-testing`) and command names (`/flow-core:review`), never file paths into another plugin, except: stack setup skills reading flow-core `templates/` and `scripts/` via `${CLAUDE_PLUGIN_ROOT}/../flow-core/`, and `/flow-core:configure` reading `${CLAUDE_PLUGIN_ROOT}/../<stack>-flow/conventions`.
-- Code examples must compile for the stated versions (Unity 6, Go version in go-flow config). Check Unity examples by compiling them in a scratch project with `node plugins/unity-flow/scripts/unity-cli.js compile --project <scratch>` (scratch project open in an Editor, Pipeline package installed) or `unity-batch.js compile` with it closed. Unity examples: Allman braces, `[SerializeField] private`, `_camelCase` fields. Mark unverified third-party API details `[UNVERIFIED]`.
-- Hooks are Node scripts in `plugins/<plugin>/scripts/`: read JSON on stdin, never crash (exit 0 on internal errors), exit 2 only to block on purpose.
-- After changes: `claude plugin validate plugins/<plugin>` and `claude plugin validate .`, bump the plugin `version`.
-- Stack choices are never hard-coded in skills. Skill examples use the default options; anything stack-specific belongs in a convention module `plugins/<stack>-flow/conventions/<axis>/<option>.md` (sections: Rules, Patterns, Translate, Detect; optional `.lint.json`). Add axes in that library's `_library.json`. The engine is `plugins/flow-core/scripts/resolve-conventions.js`; test it on a scratch project after changing modules.
+- **No stack dependency.** A flow-core skill never names another plugin's skills, commands or files, and never assumes an engine or language. Stack facts come from the project: `docs/ProjectConfig.yaml` (`stack`, `kind`, `commands`), `CLAUDE.md`, `.claude/rules/`, `docs/standards/`, project skills in `.claude/skills/`. Code examples may use any language, labelled as examples.
+- **Token cost matters.** Read targeted files (Grep first), not whole folders. Use sub-agents only for broad sweeps or large diffs. Keep hook output to a few lines.
+- Files that game projects receive live in `plugins/flow-core/templates/` and are copied by `/flow-core:setup` or the skill that uses them.
+- Hooks are Node scripts in `plugins/flow-core/scripts/`: read JSON on stdin, never crash (exit 0 on internal errors), exit 2 only to block on purpose.
+- After changes: `claude plugin validate plugins/flow-core` and `claude plugin validate .`, bump the plugin `version`.

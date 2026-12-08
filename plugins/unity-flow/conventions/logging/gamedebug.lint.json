@@ -1,1 +1,0 @@
-{ "rules": [ { "id": "raw-debug-log", "scope": "any", "excludePath": "([\\\\/]Editor[\\\\/]|GameDebug\\.cs$)", "pattern": "\\bDebug\\.(Log|LogWarning|LogError|LogFormat|LogWarningFormat|LogErrorFormat)\\s*\\(", "message": "raw Debug.Log* — use GameDebug (logging: gamedebug)." } ] }

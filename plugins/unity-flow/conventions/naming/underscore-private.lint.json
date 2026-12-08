@@ -1,1 +1,0 @@
-{ "rules": [ { "id": "serialized-field-no-underscore", "scope": "any", "pattern": "\\[SerializeField[^\\]]*\\]\\s*(private\\s+|protected\\s+)?(?!public)[\\w<>\\[\\],.?]+\\s+[a-z]\\w*\\s*[;=]", "message": "serialized field without _ prefix (naming: underscore-private)." } ] }

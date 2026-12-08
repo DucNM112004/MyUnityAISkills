@@ -20,4 +20,4 @@
 
 ## Suggested next commands
 
-- `/unity-flow:feature docs/features/<name>.md` — continue at task N
+- `/flow-core:build docs/features/<name>.md N` — continue at task N

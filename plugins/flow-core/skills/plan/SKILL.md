@@ -12,9 +12,12 @@ Spec: $ARGUMENTS (if empty, list `docs/features/*.md` with status `specced` and 
 ## 1. Read
 
 - The spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, related ADRs.
-- The code the feature touches: find the real modules, assemblies/packages and existing tests. Do not plan against imagined structure.
+- The spec's `## Design`. If it is empty and `Size` is M or L, stop and suggest `/flow-core:design` first. Size S: use the simple defaults from `/flow-core:design` step 4 and the shape of the nearest existing feature.
+- The code the feature touches: find the real modules, packages and existing tests. Do not plan against imagined structure.
 
 ## 2. Slice vertically
+
+Slice along the chosen design's sketch: tasks create only the classes it names. A class the sketch lacks means the design is incomplete: ask, don't add it.
 
 Each task is a **tracer bullet**: one thin path through every layer it needs, ending in something testable or playable. Never "all models, then all logic, then all UI".
 
@@ -23,7 +26,7 @@ Order:
 2. The smallest slice that proves the core scenario end to end.
 3. Remaining scenarios, one or two per task.
 4. Edge cases from the spec's limits.
-5. (`stack: unity`) game feel per the spec's feel table, if "integrate now". It belongs inside the feature, not in a later phase.
+5. (`kind: client`) game feel per the spec's feel table, if "integrate now". It belongs inside the feature, not in a later phase.
 
 ## 3. Write the task table into the spec
 
@@ -33,7 +36,7 @@ Replace the spec's `## Tasks` section with:
 | # | Task | Scenario(s) | Seam / test | Size | Depends on | Status |
 |---|------|-------------|-------------|------|-----------|--------|
 | 1 | Add `DamageRequest` to contract v1.3 | — | contract compiles, golden JSON test | S | — | todo |
-| 2 | Player takes damage (logic) | Player takes damage | `Health.TakeDamage` EditMode test | S | — | todo |
+| 2 | Player takes damage (logic) | Player takes damage | `Health.TakeDamage` unit test | S | — | todo |
 ```
 
 Rules:
@@ -45,4 +48,4 @@ Set the spec status to `planned`.
 
 ## 4. Finish
 
-Show the table. Suggest the stack's build loop: `/unity-flow:feature <spec>` or `/go-flow:feature <spec>`.
+Show the table. Suggest `/flow-core:build <spec>`.

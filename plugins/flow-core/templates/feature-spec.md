@@ -2,7 +2,8 @@
 
 | Field | Value |
 |---|---|
-| Status | specced <!-- specced → planned → in-progress → in-review → done / dropped --> |
+| Status | specced <!-- specced → designed → planned → in-progress → in-review → done / dropped --> |
+| Size | S / M / L <!-- S skips /design and uses the simple defaults --> |
 | Owner | <name> |
 | Project | client / server |
 | Spec date | YYYY-MM-DD |
@@ -42,15 +43,15 @@ Scenario: <limit / edge case>
 
 | Seam (public interface) | Catches | Misses |
 |---|---|---|
-| `Health.TakeDamage` (EditMode) | damage math, death event | VFX timing |
+| `Health.TakeDamage` (unit) | damage math, death event | VFX timing |
 
 ## Tunable data
 
 | Value | Default | Lives in |
 |---|---|---|
-| Jump height | 2.5 m | `PlayerMovementConfig` (ScriptableObject) |
+| Jump height | 2.5 m | <decided in `/flow-core:design`> |
 
-## Game feel (Unity client only — delete for server)
+## Game feel (`kind: client` only — delete otherwise)
 
 Sensation: <weight / sharpness / elasticity / friction / …>. Integrate: **now** / **pending**.
 
@@ -65,7 +66,7 @@ Sensation: <weight / sharpness / elasticity / friction / …>. Integrate: **now*
 - Errors: `ERR_...` codes and what the client shows for each
 - Auth / rate limits / idempotency: …
 
-## Ops (server only — delete for client)
+## Ops (`kind: server` only — delete otherwise)
 
 Persistence, migrations, idempotency, rate limits, logs/metrics to add.
 
@@ -74,6 +75,10 @@ Persistence, migrations, idempotency, rate limits, logs/metrics to add.
 Manual checks for behaviour no automated test covers (feel, scene wiring, device-only). Written before the code, ticked after a real run.
 
 - [ ] <steps> → <expected result>
+
+## Design
+
+_Filled by `/flow-core:design` (size M/L). One line: `Design: <option> — <reason>`, then the sketch. The build follows it; review checks it._
 
 ## Tasks
 

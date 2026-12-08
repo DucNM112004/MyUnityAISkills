@@ -32,4 +32,4 @@ Branch from `main`, keep branches short-lived (days, not weeks), rebase or merge
 
 ## Never commit
 
-Secrets (`.env`, keys, keystores, service-account JSON), build output, and for Unity: `Library/`, `Temp/`, `Logs/`, `obj/`, `UserSettings/`, `*.csproj`, `*.sln`.
+Secrets (`.env`, keys, keystores, service-account JSON), build output, and the stack's generated folders (listed below by `/flow-core:setup`).

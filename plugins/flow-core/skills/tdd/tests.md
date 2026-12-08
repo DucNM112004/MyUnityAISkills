@@ -2,7 +2,7 @@
 
 ## Good: behaviour through the public interface
 
-**Unity C# (NUnit, EditMode)**
+**C# (NUnit)**
 
 ```csharp
 [Test]
@@ -95,5 +95,5 @@ Assert.AreEqual(25, calc.Damage(10, isCrit: true));   // spec: crit = x2.5
 
 ## Floats and time
 
-- Unity: `Assert.AreEqual(expected, actual, 0.001f)`. Never exact float equality.
-- Inject time instead of reading `Time.time` / `time.Now()` inside logic, so tests are deterministic (see mocking.md).
+- Compare floats with a tolerance (`Assert.AreEqual(expected, actual, 0.001f)`), never exact equality.
+- Inject time instead of reading the engine clock / `time.Now()` inside logic, so tests are deterministic (see mocking.md).

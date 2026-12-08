@@ -1,7 +1,0 @@
-{
-  "name": "go-flow",
-  "version": "0.3.0",
-  "description": "Go game-server workflow with contract-first APIs.",
-  "author": { "name": "DucNguyen2004" },
-  "license": "MIT"
-}
