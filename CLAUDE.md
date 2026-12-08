@@ -1,15 +1,23 @@
-# game-dev-flow (workflow repo)
+# game-dev-flow (skill library)
 
-This repo is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one plugin: `plugins/flow-core`, a stack-agnostic workflow. It is not a game project.
+This repo is a library of Claude Code skills for a small game team. It is **not** a plugin and not a game project. Projects install only the skills they need with `node install.js <project> <skill|preset>...`, which copies them into the project's `.claude/skills/`.
 
-Stack knowledge (Unity, Go, …) does **not** live here. It is written inside each game project (`CLAUDE.md`, `.claude/rules/`, `docs/standards/`, `.claude/skills/`) when a real feature needs it. A stack plugin may be added later, built from that project experience, not copied from other repositories.
+Stack knowledge (Unity, Go, …) does **not** live here yet. It is written inside each game project (`CLAUDE.md`, `.claude/rules/`, `docs/standards/`, `.claude/skills/`) when a real feature needs it. Stack skills may be added to this library later, built from that project experience, not copied from other repositories.
+
+## Layout
+
+- `skills/<name>/SKILL.md` (+ `references/`, `templates/`, `scripts/`): one installable skill. Everything a skill needs lives in its own folder.
+- `skills.json`: every skill's type, one-line summary and `requires` (skills it reads or calls), plus presets and the hook.
+- `hooks/session-start.js`: optional SessionStart hook, installed with `--hook`.
+- `install.js`: the installer (no dependencies, Node 18+).
 
 ## When editing this repo
 
-- Skills are `plugins/flow-core/skills/<name>/SKILL.md`. User-typed commands have `disable-model-invocation: true`; knowledge skills don't, and their `description` must say when to use them.
+- Command skills (the user types `/name`) have `disable-model-invocation: true`; knowledge skills don't, and their `description` must say when to use them.
+- Skill names must not clash with Claude Code built-ins (`plan`, `bug`, `debug`, `review`-like names: check first). That is why the workflow uses `/slice`, `/bugs`, `/diagnose`.
 - Skills write for Claude, in English, imperative and specific. Keep SKILL.md under ~300 lines; move detail to `references/`.
-- **No stack dependency.** A flow-core skill never names another plugin's skills, commands or files, and never assumes an engine or language. Stack facts come from the project: `docs/ProjectConfig.yaml` (`stack`, `kind`, `commands`), `CLAUDE.md`, `.claude/rules/`, `docs/standards/`, project skills in `.claude/skills/`. Code examples may use any language, labelled as examples.
+- A skill refers to its own files and to other skills' files by the installed path, `.claude/skills/<name>/...`. If it reads or calls another skill, add that skill to its `requires` in `skills.json`.
+- **No stack dependency** in the workflow skills: never assume an engine or language. Stack facts come from the project: `docs/ProjectConfig.yaml` (`stack`, `kind`, `commands`), `CLAUDE.md`, `.claude/rules/`, `docs/standards/`, project skills. Code examples may use any language, labelled as examples.
 - **Token cost matters.** Read targeted files (Grep first), not whole folders. Use sub-agents only for broad sweeps or large diffs. Keep hook output to a few lines.
-- Files that game projects receive live in `plugins/flow-core/templates/` and are copied by `/flow-core:setup` or the skill that uses them.
-- Hooks are Node scripts in `plugins/flow-core/scripts/`: read JSON on stdin, never crash (exit 0 on internal errors), exit 2 only to block on purpose.
-- After changes: `claude plugin validate plugins/flow-core` and `claude plugin validate .`, bump the plugin `version`.
+- Hooks are Node scripts: read JSON on stdin, never crash (exit 0 on internal errors), exit 2 only to block on purpose.
+- After changes: `node install.js --list`, then install into a scratch project (`node install.js <scratch> all --hook`) and check the result. Projects pick up changes with `node install.js <project> --update`.

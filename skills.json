@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "setup":    { "type": "command",   "requires": ["grilling"],                 "summary": "One-time project setup: ProjectConfig.yaml, docs/ folders" },
+    "grill":    { "type": "command",   "requires": ["setup", "grilling", "adr"], "summary": "Interview an idea into a feature spec" },
+    "design":   { "type": "command",   "requires": ["grilling"],                 "summary": "Pick the code design: 2–3 options compared by consequences" },
+    "slice":    { "type": "command",   "requires": ["design"],                   "summary": "Split a spec into vertical-slice tasks" },
+    "build":    { "type": "command",   "requires": ["tdd", "design"],            "summary": "Test-first build loop, task by task" },
+    "review":   { "type": "command",   "requires": [],                           "summary": "Standards + Spec review of a diff, incl. design drift" },
+    "handoff":  { "type": "command",   "requires": [],                           "summary": "Session note for the next session or a teammate" },
+    "diagnose": { "type": "command",   "requires": [],                           "summary": "Feedback-loop-first diagnosis of hard bugs" },
+    "bugs":     { "type": "command",   "requires": [],                           "summary": "File, triage, verify and close bug reports" },
+    "adr":      { "type": "command",   "requires": [],                           "summary": "Record architecture decisions; retrofit existing ones" },
+    "tdd":      { "type": "knowledge", "requires": [],                           "summary": "Red-green in vertical slices; good tests; fakes" },
+    "grilling": { "type": "knowledge", "requires": [],                           "summary": "Round-based interview method" }
+  },
+  "presets": {
+    "workflow": ["setup", "grill", "design", "slice", "build", "review", "handoff"],
+    "all": ["setup", "grill", "design", "slice", "build", "review", "handoff", "diagnose", "bugs", "adr", "tdd", "grilling"]
+  },
+  "hook": {
+    "file": "hooks/session-start.js",
+    "event": "SessionStart",
+    "matcher": "startup|resume|clear|compact",
+    "summary": "One line of project context at session start (config, branch, active specs, newest handoff note)"
+  }
+}

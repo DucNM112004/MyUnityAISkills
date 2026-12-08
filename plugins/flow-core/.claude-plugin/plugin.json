@@ -1,7 +1,0 @@
-{
-  "name": "flow-core",
-  "version": "0.4.0",
-  "description": "Stack-agnostic workflow: setup, grill, design, plan, build, tdd, review, debug, handoff.",
-  "author": { "name": "DucNguyen2004" },
-  "license": "MIT"
-}
