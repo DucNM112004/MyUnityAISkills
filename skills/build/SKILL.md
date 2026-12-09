@@ -18,7 +18,7 @@ Spec and task: $ARGUMENTS. If no spec is given, list specs with status `planned`
 
 ## 1. Follow the design
 
-Build exactly the spec's `## Design` option (size S: the simple defaults from `/design`, shaped like the nearest existing feature). Create only the types its sketch names. If it proves wrong or incomplete partway through, **stop and ask**: show what broke and the smallest change to the design, then update the spec's Design line once the user agrees. Never change the design silently.
+Build exactly the spec's `## Design` option (size S: the defaults table in `.claude/skills/design/references/patterns/index.md`, shaped like the nearest existing feature). Create only the types its sketch names. If it proves wrong or incomplete partway through, **stop and ask**: show what broke and the smallest change to the design, then update the spec's Design line once the user agrees. Never change the design silently.
 
 ## 2. Contract first (only if the spec has an API contract section)
 

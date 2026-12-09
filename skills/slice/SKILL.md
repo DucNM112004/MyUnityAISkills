@@ -12,7 +12,7 @@ Spec: $ARGUMENTS (if empty, list `docs/features/*.md` with status `specced` and 
 ## 1. Read
 
 - The spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, related ADRs.
-- The spec's `## Design`. If it is empty and `Size` is M or L, stop and suggest `/design` first. Size S: use the simple defaults from `/design` step 4 and the shape of the nearest existing feature.
+- The spec's `## Design`. If it is empty and `Size` is M or L, stop and suggest `/design` first. Size S: use the defaults table in `.claude/skills/design/references/patterns/index.md` and the shape of the nearest existing feature.
 - The code the feature touches: find the real modules, packages and existing tests. Do not plan against imagined structure.
 
 ## 2. Slice vertically

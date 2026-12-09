@@ -2,7 +2,7 @@
   "skills": {
     "setup":    { "type": "command",   "requires": ["grilling"],                 "summary": "One-time project setup: ProjectConfig.yaml, docs/ folders" },
     "grill":    { "type": "command",   "requires": ["setup", "grilling"],        "summary": "Interview an idea into a feature spec" },
-    "design":   { "type": "command",   "requires": ["grilling"],                 "summary": "Pick the code design: 2–3 options compared by consequences" },
+    "design":   { "type": "command",   "requires": ["grilling", "grill"],        "summary": "Pick the code design (Unity client only): game patterns, chosen on named signals" },
     "slice":    { "type": "command",   "requires": ["design"],                   "summary": "Split a spec into vertical-slice tasks" },
     "build":    { "type": "command",   "requires": ["tdd", "design"],            "summary": "Test-first build loop, task by task" },
     "review":   { "type": "command",   "requires": [],                           "summary": "Standards + Spec review of a diff, incl. design drift" },
