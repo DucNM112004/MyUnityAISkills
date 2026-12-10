@@ -4,15 +4,14 @@
     "grill":    { "type": "command",   "requires": ["setup", "grilling"],        "summary": "Interview an idea into a feature spec" },
     "design":   { "type": "command",   "requires": ["grilling", "grill"],        "summary": "Pick the code design (Unity client only): game patterns, chosen on named signals" },
     "slice":    { "type": "command",   "requires": ["design"],                   "summary": "Split a spec into vertical-slice tasks" },
-    "build":    { "type": "command",   "requires": ["tdd", "design"],            "summary": "Test-first build loop, task by task" },
+    "build":    { "type": "command",   "requires": ["design"],                   "summary": "Build loop: code per task, compile, play check" },
     "review":   { "type": "command",   "requires": [],                           "summary": "Standards + Spec review of a diff, incl. design drift" },
     "handoff":  { "type": "command",   "requires": [],                           "summary": "Session note for the next session or a teammate" },
-    "tdd":      { "type": "knowledge", "requires": [],                           "summary": "Red-green in vertical slices; good tests; fakes" },
     "grilling": { "type": "knowledge", "requires": [],                           "summary": "Round-based interview method" }
   },
   "presets": {
     "workflow": ["setup", "grill", "design", "slice", "build", "review", "handoff"],
-    "all": ["setup", "grill", "design", "slice", "build", "review", "handoff", "tdd", "grilling"]
+    "all": ["setup", "grill", "design", "slice", "build", "review", "handoff", "grilling"]
   },
   "hook": {
     "file": "hooks/session-start.js",

@@ -9,7 +9,7 @@
 ## State right now
 
 - Branch: `feature/...`, committed: yes/no
-- Tests: passing / failing (which)
+- Compiles: yes/no · play checks confirmed: which Behaviour lines
 - Feature spec: `docs/features/<name>.md` — task N in progress
 
 ## Decisions made

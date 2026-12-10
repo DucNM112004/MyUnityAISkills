@@ -1,6 +1,6 @@
 # Glossary
 
-Domain words this project uses. Code, tests and specs use these names exactly.
+Domain words this project uses. Code and specs use these names exactly.
 
 | Term | Meaning | In code |
 |---|---|---|

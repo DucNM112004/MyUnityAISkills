@@ -54,13 +54,13 @@ On top of those, the Standards axis carries the smell baseline in `.claude/skill
 
 **Standards brief:** "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline smell, named, with the hunk quoted. Separate hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
 
-**Spec brief:** "Report: (a) scenarios or requirements missing or partial, including Gherkin scenarios with no matching test; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong; (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. If the spec has a Game feel table, check every row is implemented or filed as pending. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Under 400 words."
+**Spec brief:** "Report: (a) Behaviour lines or requirements missing or partial; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong; (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Under 400 words."
 
 ### 5. Aggregate
 
 Present the reports under `## Standards` and `## Spec`, verbatim or lightly cleaned. Do **not** merge or rerank across axes.
 
-End with one line: findings per axis and the worst issue within each axis. Then offer to fix the hard violations and missing items. Fixes go through the normal loop: test first where behaviour changes.
+End with one line: findings per axis and the worst issue within each axis. Then offer to fix the hard violations and missing items. Fixes go through the normal loop: compile, then the user's play check.
 
 ## Why two axes
 

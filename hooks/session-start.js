@@ -13,7 +13,7 @@ function readStdin() {
   try { return JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { return {}; }
 }
 
-// "project: x · stack: Go 1.23 · ai_mode: guided · kind: server · test: `go test ./...`"
+// "project: x · stack: Unity 6 · ai_mode: guided · test: `...`"
 function summarizeConfig(configText) {
   const lines = configText.split('\n');
   const strip = l => l.replace(/\s+#.*$/, '').trim();
@@ -23,8 +23,7 @@ function summarizeConfig(configText) {
   };
   const parts = [];
   if (value('project_name')) parts.push(`project: ${value('project_name')}`);
-  parts.push(`stack: ${value('stack') || '?'}`);
-  if (value('kind')) parts.push(`kind: ${value('kind')}`);
+  if (value('stack')) parts.push(`stack: ${value('stack')}`);
   if (value('ai_mode')) parts.push(`ai_mode: ${value('ai_mode')}`);
   if (value('test')) parts.push('test: `' + value('test') + '`');
   return parts.join(' · ');
@@ -50,7 +49,8 @@ function main() {
   if (fs.existsSync(featuresDir)) {
     const active = fs.readdirSync(featuresDir)
       .filter(f => f.endsWith('.md'))
-      .filter(f => /\|\s*Status\s*\|\s*(designed|planned|in-progress|in-review)\b/i
+      // "Status: planned · Size: M" (current template) or "| Status | planned |" (older specs)
+      .filter(f => /^\|?\s*Status\s*[:|]\s*(designed|planned|in-progress|in-review)\b/im
         .test(fs.readFileSync(path.join(featuresDir, f), 'utf8')));
     if (active.length) {
       out.push('', 'Active feature specs: ' + active.map(f => `\`docs/features/${f}\``).join(', '));

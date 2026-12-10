@@ -2,7 +2,7 @@
 
 A library of Claude Code skills for a small game team. It is not a plugin: each project installs only the skills it needs into its own `.claude/skills/`, and commits them so the whole team gets the same ones.
 
-The workflow skills run every feature the same way, in any stack: interview → design → slice → test-first build → two-axis review → handoff. They know nothing about a specific engine or language. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
+The workflow skills run every feature the same way, in any stack: interview → design → slice → build (compile + your play check) → two-axis review → handoff. There are no automated tests in the flow: you verify by playing, and a project can add its own testing skill later. They know nothing about a specific engine or language. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
 
 ## Install into a project
 
@@ -11,12 +11,12 @@ Requirements: Node.js 18+, Git, and a local clone of this repo.
 ```
 node install.js --list                                 # skills, presets, the hook
 node install.js <project> workflow --hook              # the feature workflow + session-start hook
-node install.js <project> tdd                          # add single skills later
+node install.js <project> review                       # add single skills later
 node install.js <project> --update                     # refresh after pulling this repo
 node install.js <project> --remove handoff
 ```
 
-- Skills a skill depends on are installed with it (`build` brings `tdd` and `design`).
+- Skills a skill depends on are installed with it (`build` brings `design`).
 - `.claude/workflow-skills.json` in the project records what was installed. `--update` skips any skill whose files were edited in the project (`--force` overwrites), and the installer never touches a `.claude/skills/` folder it did not install.
 - `--hook` copies `hooks/session-start.js` to `.claude/hooks/` and adds it to `.claude/settings.json`.
 
@@ -26,14 +26,13 @@ Then, in the project: `/setup`, and try the loop on a small feature with `/grill
 
 | Skill | Type | Needs | What it does | Writes |
 |---|---|---|---|---|
-| `setup` | command | grilling | One-time setup: detects stack and build/test commands, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
+| `setup` | command | grilling | One-time setup: detects stack and build command, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
 | `grill` | command | setup, grilling | Interviews you round by round until every decision is settled | `docs/features/<name>.md`, glossary, ADRs |
 | `design` | command | grilling | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
-| `slice` | command | design | Vertical-slice tasks along the design, each with a seam and a test | task table in the spec |
-| `build` | command | tdd, design | Test-first build loop with the project's own commands | code, tests, spec status |
+| `slice` | command | design | Vertical-slice tasks along the design, each with a "done when" play check | task table in the spec |
+| `build` | command | design | Per task: code inside the design, compile, your play check | code, spec status |
 | `review` | command | — | Standards axis + Spec axis (incl. design drift); small diffs inline, large ones in two sub-agents | review report |
 | `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<topic>.md` |
-| `tdd` | knowledge | — | Red→green in vertical slices, good vs bad tests, faking boundaries | — |
 | `grilling` | knowledge | — | The round-based interview method | — |
 
 Presets: `workflow` (setup, grill, design, slice, build, review, handoff) and `all`.
@@ -45,10 +44,10 @@ ADRs (`docs/adr/NNNN-*.md`) are plain files: `/grill`, `/design` and `/build` wr
 ## The workflow
 
 ```
-idea  ──/grill───▶ docs/features/<name>.md   behaviour, scope, size, seams, feel or ops, contract
+idea  ──/grill───▶ docs/features/<name>.md   goal, scope, size, behaviour lines, tunables, contract
       ──/design──▶ chosen code design in the spec (size M/L; size S skips it)
       ──/slice───▶ vertical-slice task table along the design
-      ──/build───▶ per task: failing test (or play-test check) → code → project build/test commands
+      ──/build───▶ per task: code → compile → you check "done when" in play
       ──/review──▶ Standards review + Spec review (incl. design drift), side by side
       ──PR──▶ merge
 end   ──/handoff──▶ docs/sessions/<date>-<topic>.md (shown to the next session by the hook)
@@ -72,11 +71,11 @@ The workflow skills read stack facts from the project, in this order of authorit
 
 | Where | What goes there |
 |---|---|
-| `docs/ProjectConfig.yaml` | stack, client/server, build and test commands, AI mode |
+| `docs/ProjectConfig.yaml` | stack, build command, AI mode, main branch |
 | `CLAUDE.md`, `.claude/rules/` | rules Claude must follow (path-scoped rules load only for matching files) |
 | `docs/standards/` | coding and git standards for humans and the review |
 | `docs/adr/` | decisions that are costly to reverse |
-| `.claude/skills/<name>/SKILL.md` | the project's own stack how-tos (testing, architecture, debugging) |
+| `.claude/skills/<name>/SKILL.md` | the project's own stack how-tos (testing, architecture, game feel) |
 
 Write these when a real feature needs them, not up front. Stack skills that prove useful across projects can be moved into this library's `skills/` and installed the same way.
 
