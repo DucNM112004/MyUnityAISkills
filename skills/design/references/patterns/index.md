@@ -16,7 +16,7 @@ Sources, for the user to read more: [Game Programming Patterns](https://gameprog
 | Saved data | Fields on the MonoBehaviour | Written to the save file → a plain `[Serializable]` data class, separate from behaviour; Memento if it must also restore |
 | Creating objects | `Instantiate` / `Destroy` of a prefab | Factory, Builder, Object Pool |
 | Global access | Reference wired in the Inspector or passed in (Dependency Injection, plain form) | Singleton / Service Locator, the way the project already does it |
-| Interfaces | Don't create one | 2+ real implementations exist (a test fake counts) |
+| Interfaces | Don't create one | 2+ real implementations exist |
 | Anything else | The shape of the nearest existing feature | Any pattern below whose signal appears |
 
 ## Signal → pattern

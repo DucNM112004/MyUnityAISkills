@@ -31,13 +31,14 @@ Change the contract in the project that owns it, bump its version (additive → 
 For the next `todo` task:
 
 1. **Implement** the task's code, inside the design and no more.
-2. **Compile.** Run `commands.build` (plus `commands.lint` and `commands.test` if set). Never claim it compiles without real output. If `commands.build` is empty or needs a tool you can't run (an open editor), give the user the exact steps and wait for their result.
-3. **Play check.** Give the user the task's **Done when** check as concrete steps ("Enter Play mode, open the shop with 0 coins, tap Buy → expect the 'Not enough coins' popup"). In `guided` mode, wait for their answer: the task is done only when they confirm. In `autonomous` mode, a clean compile marks it `built`, and the check goes into the hand-back list.
-4. **Update the spec.** Task → `done` (or `built`); tick the Behaviour lines the user confirmed.
-5. **Commit** if the user agreed: `feat(<feature>): <task summary>` (see `docs/standards/GIT_CONVENTIONS.md`); otherwise list the files to commit.
+2. **Editor steps.** If the task's **Editor** column has steps, give them to the user as a checklist and wait until they say they are done (in `autonomous` mode, list them in the hand-back and mark the task `built`). Do them yourself only if `CLAUDE.md` or a project skill says the agent can edit scenes and prefabs.
+3. **Compile.** Run `commands.build` (plus `commands.lint` and `commands.test` if set). Never claim it compiles without real output. If `commands.build` is empty or needs a tool you can't run (an open editor), give the user the exact steps and wait for their result.
+4. **Play check.** Give the user the task's **Done when** check as concrete steps ("Enter Play mode, open the shop with 0 coins, tap Buy → expect the 'Not enough coins' popup"). In `guided` mode, wait for their answer: the task is done only when they confirm. In `autonomous` mode, a clean compile marks it `built`, and the check goes into the hand-back list.
+5. **Update the spec.** Task → `done` (or `built`); tick the Behaviour lines the user confirmed.
+6. **Commit** if the user agreed: `feat(<feature>): <task summary>` (see `docs/standards/GIT_CONVENTIONS.md`); otherwise list the files to commit.
 
 If the spec turns out wrong or incomplete, stop and fix it with the user (a short `/grill` round), then continue.
 
 ## 4. Hand back
 
-Compile once more, list every Behaviour line not yet confirmed as play steps for the user, set the spec to `in-review`, and suggest `/review`, then a PR.
+Compile once more, list any Editor steps not yet done and every Behaviour line not yet confirmed as play steps for the user, set the spec to `in-review`, and suggest `/review`, then a PR.

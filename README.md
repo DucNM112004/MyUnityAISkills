@@ -2,7 +2,7 @@
 
 A library of Claude Code skills for a small game team. It is not a plugin: each project installs only the skills it needs into its own `.claude/skills/`, and commits them so the whole team gets the same ones.
 
-The workflow skills run every feature the same way, in any stack: interview → design → slice → build (compile + your play check) → two-axis review → handoff. There are no automated tests in the flow: you verify by playing, and a project can add its own testing skill later. They know nothing about a specific engine or language. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
+The workflow skills run every feature the same way: interview → design → slice → build (compile + your play check) → two-axis review → handoff. There are no automated tests in the flow: you verify by playing, and a project can add its own testing skill later. They assume no engine or language, except `/design` and `/slice`, which are for Unity client projects. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
 
 ## Install into a project
 
@@ -29,7 +29,7 @@ Then, in the project: `/setup`, and try the loop on a small feature with `/grill
 | `setup` | command | grilling | One-time setup: detects stack and build command, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
 | `grill` | command | setup, grilling | Interviews you round by round until every decision is settled | `docs/features/<name>.md`, glossary, ADRs |
 | `design` | command | grilling | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
-| `slice` | command | design | Vertical-slice tasks along the design, each with a "done when" play check | task table in the spec |
+| `slice` | command | design | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
 | `build` | command | design | Per task: code inside the design, compile, your play check | code, spec status |
 | `review` | command | — | Standards axis + Spec axis (incl. design drift); small diffs inline, large ones in two sub-agents | review report |
 | `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<topic>.md` |

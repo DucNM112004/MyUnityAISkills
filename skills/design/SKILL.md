@@ -15,7 +15,7 @@ This skill is for **Unity client** projects. The user does not need to know patt
 
 Read `docs/ProjectConfig.yaml` and the spec's `Size`. Find the nearest existing feature with Grep on the spec's nouns.
 
-- **Not a Unity client** (`kind` is not `client`, or `stack` does not name Unity): this skill does not apply. Write `Design: default (/design is Unity-client only) — follows <nearest existing feature>` into the spec's `## Design` section, tell the user why, and suggest `/slice`. Stop.
+- **Not a Unity client** (`stack` in `docs/ProjectConfig.yaml` does not name Unity): this skill does not apply. Write `Design: default (/design is Unity-client only) — follows <nearest existing feature>` into the spec's `## Design` section, tell the user why, and suggest `/slice`. Stop.
 - **Size S:** write `Design: default (size S) — follows <nearest existing file>` into the spec's `## Design` section and suggest `/slice`. Stop.
 
 Otherwise run the whole skill.
