@@ -14,10 +14,10 @@ Status: specced · Size: S / M / L · YYYY-MM-DD
 
 ## Behaviour
 
-Each line is an action and what the player should see. It is both the acceptance criterion and the play check.
+Each line is an action and what the player should see. It is both the acceptance criterion and the play check. IDs are stable: never renumber; a new line takes the next free number, a dropped line is struck through, not deleted.
 
-- [ ] <action> → <expected result>
-- [ ] <limit or edge case> → <expected result>
+- [ ] B1: <action> → <expected result>
+- [ ] B2: <limit or edge case> → <expected result>
 
 ## Tunables
 

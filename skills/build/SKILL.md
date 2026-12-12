@@ -24,21 +24,21 @@ When something happens that other systems may later react to (a landing, a hit, 
 
 ## 2. Contract first (only if the spec has a Contract section)
 
-Change the contract in the project that owns it, bump its version (additive → minor, breaking → major + ADR), add a changelog entry and an example payload. Note in the spec what the other side must do.
+The contract is task 1 of the table: bring this project's copy up to the contract version in the spec. The server project owns the contract: if the contract itself must change (new field, new error code), stop and tell the user it is changed there first (version bump: additive → minor, breaking → major + ADR; changelog entry; example payload), then continue here.
 
 ## 3. Per task: the loop
 
 For the next `todo` task:
 
 1. **Implement** the task's code, inside the design and no more.
-2. **Editor steps.** If the task's **Editor** column has steps, give them to the user as a checklist and wait until they say they are done (in `autonomous` mode, list them in the hand-back and mark the task `built`). Do them yourself only if `CLAUDE.md` or a project skill says the agent can edit scenes and prefabs.
+2. **Editor steps.** If the task's **Editor** column has steps (or points to the `Editor steps` list under the table), give them to the user as a checklist and wait until they say they are done (in `autonomous` mode, list them in the hand-back and mark the task `built`). Do them yourself only if `CLAUDE.md` or a project skill says the agent can edit scenes and prefabs.
 3. **Compile.** Run `commands.build` (plus `commands.lint` and `commands.test` if set). Never claim it compiles without real output. If `commands.build` is empty or needs a tool you can't run (an open editor), give the user the exact steps and wait for their result.
 4. **Play check.** Give the user the task's **Done when** check as concrete steps ("Enter Play mode, open the shop with 0 coins, tap Buy → expect the 'Not enough coins' popup"). In `guided` mode, wait for their answer: the task is done only when they confirm. In `autonomous` mode, a clean compile marks it `built`, and the check goes into the hand-back list.
-5. **Update the spec.** Task → `done` (or `built`); tick the Behaviour lines the user confirmed.
+5. **Update the spec.** Task → `done` (or `built`); tick the Behaviour lines (by ID, e.g. `B3`) the user confirmed.
 6. **Commit** if the user agreed: `feat(<feature>): <task summary>` (see `docs/standards/GIT_CONVENTIONS.md`); otherwise list the files to commit.
 
 If the spec turns out wrong or incomplete, stop and fix it with the user (a short `/grill` round), then continue.
 
 ## 4. Hand back
 
-Compile once more, list any Editor steps not yet done and every Behaviour line not yet confirmed as play steps for the user, set the spec to `in-review`, and suggest `/review`, then a PR.
+Compile once more, list any Editor steps not yet done and every Behaviour line not yet confirmed (by ID) as play steps for the user, set the spec to `in-review`, and suggest `/review`, then a PR.

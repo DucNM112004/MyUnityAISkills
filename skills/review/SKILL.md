@@ -54,7 +54,7 @@ On top of those, the Standards axis carries the smell baseline in `.claude/skill
 
 **Standards brief:** "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline smell, named, with the hunk quoted. Separate hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
 
-**Spec brief:** "Report: (a) Behaviour lines or requirements missing or partial; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong; (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Under 400 words."
+**Spec brief:** "Report: (a) Behaviour lines (cite their IDs, e.g. B3) or requirements missing or partial; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong; (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Under 400 words."
 
 ### 5. Aggregate
 

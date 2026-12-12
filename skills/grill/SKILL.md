@@ -36,7 +36,7 @@ A game it should feel like is useful context: ask only if the idea doesn't say. 
 When the frontier is empty and the user confirms shared understanding:
 
 1. Copy `.claude/skills/grill/templates/feature-spec.md` to `docs/features/<kebab-name>.md` and fill it from the answers. Delete optional sections that are empty. Keep it short: every later phase reads this file.
-2. Write each behaviour as one checkbox line, `action → expected result`, concrete enough that a person can check it by playing (`With 0 coins, tap Buy → "Not enough coins" popup, coins unchanged`).
+2. Write each behaviour as one checkbox line with a stable ID, `B<n>: action → expected result`, concrete enough that a person can check it by playing (`- [ ] B2: With 0 coins, tap Buy → "Not enough coins" popup, coins unchanged`). If there is a Contract, each error code the client shows is its own Behaviour line.
 3. New domain terms → add to `docs/GLOSSARY.md` (create from `.claude/skills/setup/templates/GLOSSARY.md` if missing).
 4. A decision that is hard to reverse, surprising, or a real trade-off → write an ADR with `.claude/skills/grill/templates/adr.md` as `docs/adr/NNNN-<kebab-title>.md` (next free number). Do not write ADRs for obvious choices.
 5. Set the spec's `Size` and status `specced`. Leave `## Design` empty.
