@@ -5,7 +5,7 @@
     "design":   { "type": "command",   "requires": ["grilling", "grill"],        "summary": "Pick the code design (Unity client only): game patterns, chosen on named signals" },
     "slice":    { "type": "command",   "requires": ["design"],                   "summary": "Split a spec into vertical-slice tasks with editor steps (Unity client only)" },
     "build":    { "type": "command",   "requires": ["design"],                   "summary": "Build loop: code per task, compile, play check" },
-    "review":   { "type": "command",   "requires": [],                           "summary": "Standards + Spec review of a diff, incl. design drift" },
+    "review":   { "type": "command",   "requires": [],                           "summary": "Standards + Spec review of a diff, incl. design drift; closes the spec" },
     "handoff":  { "type": "command",   "requires": [],                           "summary": "Session note for the next session or a teammate" },
     "grilling": { "type": "knowledge", "requires": [],                           "summary": "Round-based interview method" }
   },

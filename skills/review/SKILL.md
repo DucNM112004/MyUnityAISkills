@@ -1,6 +1,6 @@
 ---
 name: review
-description: "Two-axis review of changes since a fixed point (commit, branch, tag or merge-base): Standards (does the code follow this project's documented rules?) and Spec (does it match the feature spec in docs/features/?). Reports both axes side by side; also checks the code matches the spec's chosen design. User-invoked before committing or opening a PR."
+description: "Two-axis review of changes since a fixed point (commit, branch, tag or merge-base): Standards (does the code follow this project's documented rules?) and Spec (does it match the feature spec in docs/features/?). Reports both axes side by side; also checks the code matches the spec's chosen design, and offers to close the spec as done when both pass. User-invoked after /build, before a PR or before closing the feature."
 argument-hint: "[fixed point, default: merge-base with main] [spec path]"
 disable-model-invocation: true
 ---
@@ -18,7 +18,10 @@ Arguments: $ARGUMENTS
 
 ### 1. Pin the fixed point
 
-Use the fixed point the user gave (SHA, branch, tag, `HEAD~3`…). If none, use the merge-base with `team.main_branch` from `docs/ProjectConfig.yaml` (default `main`).
+Use the fixed point the user gave (SHA, branch, tag, `HEAD~3`…). If none:
+
+- **On another branch:** the merge-base with `team.main_branch` from `docs/ProjectConfig.yaml` (default `main`).
+- **On the main branch itself** (the merge-base would be `HEAD`, an empty diff): find where the feature started. Identify the spec first (step 2), then `git log --oneline --grep "(<feature>)"`; the fixed point is the parent of the oldest match. Show it with its commit subject and ask the user to confirm. If nothing matches, ask for a commit.
 
 The diff is `git diff --merge-base <fixed-point>` plus untracked files (`git ls-files --others --exclude-standard`). List commits with `git log <fixed-point>..HEAD --oneline`.
 
@@ -31,7 +34,7 @@ Ignore generated and serialized-asset noise (engine metadata files, scene/prefab
 In order:
 
 1. A spec path the user passed.
-2. `docs/features/*.md` whose name matches the branch name (`feature/<name>`) or whose status is `in-progress`.
+2. `docs/features/*.md` with status `in-review` (where `/build` leaves it), then `in-progress`. If several match, use the branch name and commit scopes to pick, or ask.
 3. Feature names in commit messages (`feat(<feature>): ...`).
 4. Otherwise ask. If there is none, the **Spec** axis is skipped and reported as "no spec available".
 
@@ -44,7 +47,7 @@ Collect every file that says how code should be written:
 - `docs/standards/*.md` (coding, naming, git conventions)
 - Relevant ADRs in `docs/adr/`
 
-On top of those, the Standards axis carries the smell baseline in `.claude/skills/review/references/smells.md` (judgement calls, project rules override). Pass its **path**, not its text, to a sub-agent.
+On top of those, the Standards axis carries the smell baseline in `.claude/skills/review/references/smells.md`, plus `.claude/skills/review/references/unity-smells.md` when `stack` in `docs/ProjectConfig.yaml` names Unity (judgement calls, project rules override). Pass their **paths**, not their text, to a sub-agent.
 
 ### 4. Run both axes
 
@@ -54,13 +57,17 @@ On top of those, the Standards axis carries the smell baseline in `.claude/skill
 
 **Standards brief:** "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline smell, named, with the hunk quoted. Separate hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
 
-**Spec brief:** "Report: (a) Behaviour lines (cite their IDs, e.g. B3) or requirements missing or partial; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong; (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Under 400 words."
+**Spec brief:** "Report: (a) Behaviour lines (cite their IDs, e.g. B3) or requirements missing or partial; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong; (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Then, as a separate list, (e) **not verified in play**: tasks in `## Tasks` that are not `done`, and Behaviour lines not ticked (by ID). A ticked line can still be wrong in code; report it under (c), but the user has played it. Under 400 words."
 
 ### 5. Aggregate
 
 Present the reports under `## Standards` and `## Spec`, verbatim or lightly cleaned. Do **not** merge or rerank across axes.
 
 End with one line: findings per axis and the worst issue within each axis. Then offer to fix the hard violations and missing items. Fixes go through the normal loop: compile, then the user's play check.
+
+### 6. Close the feature
+
+When the Spec axis has no findings, every task is `done`, every Behaviour line is ticked, and Standards has no hard violations (judgement calls may remain), offer to set the spec's status to `done`. Set it only when the user says yes. Otherwise leave it `in-review` and say what is still in the way.
 
 ## Why two axes
 
