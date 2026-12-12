@@ -56,11 +56,21 @@ function main() {
     }
   }
 
+  // Newest note whose spec is still open. A note names its spec on a "Spec: `docs/features/x.md`"
+  // line; notes without one (or with "Spec: none") always count.
   const sessionsDir = path.join(root, 'docs', 'sessions');
   if (fs.existsSync(sessionsDir)) {
-    const notes = fs.readdirSync(sessionsDir).filter(f => f.endsWith('.md')).sort();
-    if (notes.length) {
-      const newest = notes[notes.length - 1];
+    const notes = fs.readdirSync(sessionsDir).filter(f => f.endsWith('.md')).sort().reverse();
+    const isClosed = note => {
+      const head = fs.readFileSync(path.join(sessionsDir, note), 'utf8').slice(0, 2000);
+      const m = head.match(/^Spec:\s*`?(docs\/features\/[^`\s]+\.md)`?/m);
+      if (!m) return false;
+      const specPath = path.join(root, m[1]);
+      if (!fs.existsSync(specPath)) return false;
+      return /^\|?\s*Status\s*[:|]\s*(done|dropped)\b/im.test(fs.readFileSync(specPath, 'utf8'));
+    };
+    const newest = notes.find(n => !isClosed(n));
+    if (newest) {
       out.push('', `Newest session note: \`docs/sessions/${newest}\` — read it before continuing earlier work.`);
     }
   }

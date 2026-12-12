@@ -32,7 +32,7 @@ Then, in the project: `/setup`, and try the loop on a small feature with `/grill
 | `slice` | command | design | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
 | `build` | command | design | Per task: code inside the design, compile, your play check | code, spec status |
 | `review` | command | — | Standards axis + Spec axis (incl. design drift); small diffs inline, large ones in two sub-agents | review report |
-| `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<topic>.md` |
+| `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<time>-<topic>.md` |
 | `grilling` | knowledge | — | The round-based interview method | — |
 
 Presets: `workflow` (setup, grill, design, slice, build, review, handoff) and `all`.
@@ -50,7 +50,7 @@ idea  ──/grill───▶ docs/features/<name>.md   goal, scope, size, beha
       ──/build───▶ per task: code → compile → editor steps → you check "done when" in play
       ──/review──▶ Standards review + Spec review (incl. design drift), side by side
       ──PR──▶ merge
-end   ──/handoff──▶ docs/sessions/<date>-<topic>.md (shown to the next session by the hook)
+end   ──/handoff──▶ docs/sessions/<date>-<time>-<topic>.md (the hook shows the newest note whose spec is still open)
 ```
 
 Spec status: `specced → designed → planned → in-progress → in-review → done`. Claude works one task at a time on your current branch and waits for your play check before the next.
