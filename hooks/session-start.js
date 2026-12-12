@@ -13,7 +13,7 @@ function readStdin() {
   try { return JSON.parse(fs.readFileSync(0, 'utf8') || '{}'); } catch { return {}; }
 }
 
-// "project: x · stack: Unity 6 · ai_mode: guided · test: `...`"
+// "project: x · stack: Unity 6 · test: `...`"
 function summarizeConfig(configText) {
   const lines = configText.split('\n');
   const strip = l => l.replace(/\s+#.*$/, '').trim();
@@ -24,7 +24,6 @@ function summarizeConfig(configText) {
   const parts = [];
   if (value('project_name')) parts.push(`project: ${value('project_name')}`);
   if (value('stack')) parts.push(`stack: ${value('stack')}`);
-  if (value('ai_mode')) parts.push(`ai_mode: ${value('ai_mode')}`);
   if (value('test')) parts.push('test: `' + value('test') + '`');
   return parts.join(' · ');
 }

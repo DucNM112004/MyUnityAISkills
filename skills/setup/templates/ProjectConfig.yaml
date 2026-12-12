@@ -10,5 +10,4 @@ commands:                 # how Claude checks the code; empty = ask the user to 
   test: ""                # optional; /build runs it after each task if set
 
 team:
-  ai_mode: guided         # guided: pause after each task | autonomous: pause only for destructive actions or ambiguity
   main_branch: main

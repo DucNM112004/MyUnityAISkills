@@ -47,13 +47,13 @@ ADRs (`docs/adr/NNNN-*.md`) are plain files: `/grill`, `/design` and `/build` wr
 idea  ──/grill───▶ docs/features/<name>.md   goal, scope, size, behaviour lines, tunables, contract
       ──/design──▶ chosen code design in the spec (size M/L; size S skips it)
       ──/slice───▶ vertical-slice task table along the design
-      ──/build───▶ per task: code → compile → you check "done when" in play
+      ──/build───▶ per task: code → compile → editor steps → you check "done when" in play
       ──/review──▶ Standards review + Spec review (incl. design drift), side by side
       ──PR──▶ merge
 end   ──/handoff──▶ docs/sessions/<date>-<topic>.md (shown to the next session by the hook)
 ```
 
-Spec status: `specced → designed → planned → in-progress → in-review → done`. With `team.ai_mode: guided` (default) Claude pauses after each task; `autonomous` pauses only for destructive actions or ambiguity.
+Spec status: `specced → designed → planned → in-progress → in-review → done`. Claude works one task at a time on your current branch and waits for your play check before the next.
 
 ### The design step
 

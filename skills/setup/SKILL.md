@@ -1,6 +1,6 @@
 ---
 name: setup
-description: One-time setup of the feature workflow in a project — writes docs/ProjectConfig.yaml (stack, build command, AI mode) and the docs/ folders the other commands use. Safe to re-run; never overwrites without asking. User-invoked once per project.
+description: One-time setup of the feature workflow in a project — writes docs/ProjectConfig.yaml (stack, build command) and the docs/ folders the other commands use. Safe to re-run; never overwrites without asking. User-invoked once per project.
 argument-hint: "[project name]"
 disable-model-invocation: true
 ---
@@ -21,7 +21,7 @@ Look at the project root and infer what you can, so the user only confirms:
 
 ## 2. Confirm
 
-Ask in one `grilling`-format round, each question with your detected value as the recommended answer: project name, stack, code roots, the commands, `ai_mode` (default `guided`).
+Ask in one `grilling`-format round, each question with your detected value as the recommended answer: project name, stack, code roots, the commands.
 
 ## 3. Write
 

@@ -1,6 +1,6 @@
 ---
 name: build
-description: Build a planned feature task by task from its spec in docs/features/ — contract change first when there is one, then the code that follows the spec's chosen design, verified by compiling and by the user's play check. User-invoked after /slice.
+description: Build a planned feature task by task from its spec in docs/features/ — the code that follows the spec's chosen design, compiled, wired in the editor, and confirmed by the user's play check, one task at a time. User-invoked after /slice.
 argument-hint: "<docs/features/<name>.md> [task number]"
 disable-model-invocation: true
 ---
@@ -11,10 +11,12 @@ Spec and task: $ARGUMENTS. If no spec is given, list specs with status `planned`
 
 ## 0. Preconditions
 
-- Read the spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, `.claude/rules/` that match the code roots, `docs/standards/`, and ADRs for the area. Use any project skill in `.claude/skills/` that covers this stack or area (including a testing skill, if the project has one); it wins over generic advice here.
+- Read the spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, `.claude/rules/` that match the code roots, `docs/standards/`, and ADRs for the area. Use any project skill in `.claude/skills/` that covers this stack or area; it wins over generic advice here.
 - The spec needs a task table (`/slice`). Size M/L also needs a `## Design` line (`/design`).
-- Branch `feature/<spec-name>` from `team.main_branch`; set the spec status to `in-progress`.
-- `team.ai_mode: guided` → confirm the task list, pause after each task. `autonomous` → continue; pause only for destructive actions (data-dropping migrations, force pushes, deleting assets) or spec ambiguity.
+- Work on the **current branch**, the one the user set. Do not create or switch branches.
+- Set the spec status to `in-progress` (it may already be, when resuming).
+- **Where to start:** the given task number, or else the first task that is not `done` (a `built` task only needs its play check). A given task's **Depends on** tasks must be `done` or `built`; if not, say which and ask.
+- Ask once: commit after each task, or leave committing to the user?
 
 ## 1. Follow the design
 
@@ -22,23 +24,36 @@ Build exactly the spec's `## Design` option (size S: the defaults table in `.cla
 
 When something happens that other systems may later react to (a landing, a hit, a purchase), expose it the way the design says (event, callback) so feedback such as effects and sounds can be added later without reworking this code.
 
-## 2. Contract first (only if the spec has a Contract section)
+**Contract:** the server project owns it. If the spec has a `## Contract`, task 1 brings this project's copy up to that version. If the contract itself must change (new field, new error code), stop: it is changed in the server project first.
 
-The contract is task 1 of the table: bring this project's copy up to the contract version in the spec. The server project owns the contract: if the contract itself must change (new field, new error code), stop and tell the user it is changed there first (version bump: additive → minor, breaking → major + ADR; changelog entry; example payload), then continue here.
+## 2. Per task: the loop
 
-## 3. Per task: the loop
-
-For the next `todo` task:
+Show the task (number, Behaviour IDs, Done when) and start. For each task, in this order:
 
 1. **Implement** the task's code, inside the design and no more.
-2. **Editor steps.** If the task's **Editor** column has steps (or points to the `Editor steps` list under the table), give them to the user as a checklist and wait until they say they are done (in `autonomous` mode, list them in the hand-back and mark the task `built`). Do them yourself only if `CLAUDE.md` or a project skill says the agent can edit scenes and prefabs.
-3. **Compile.** Run `commands.build` (plus `commands.lint` and `commands.test` if set). Never claim it compiles without real output. If `commands.build` is empty or needs a tool you can't run (an open editor), give the user the exact steps and wait for their result.
-4. **Play check.** Give the user the task's **Done when** check as concrete steps ("Enter Play mode, open the shop with 0 coins, tap Buy → expect the 'Not enough coins' popup"). In `guided` mode, wait for their answer: the task is done only when they confirm. In `autonomous` mode, a clean compile marks it `built`, and the check goes into the hand-back list.
-5. **Update the spec.** Task → `done` (or `built`); tick the Behaviour lines (by ID, e.g. `B3`) the user confirmed.
-6. **Commit** if the user agreed: `feat(<feature>): <task summary>` (see `docs/standards/GIT_CONVENTIONS.md`); otherwise list the files to commit.
+2. **Compile.** Run `commands.build` (plus `commands.lint` and `commands.test` if set). Never claim it compiles without real output. If `commands.build` is empty, give the user the exact steps and wait for their result. Fix compile errors before going on: Unity only shows new components and serialized fields after a clean compile.
+3. **Editor steps.** If the task's **Editor** column has steps (or points to the `Editor steps` list under the table), give them to the user as a checklist and wait until they say they are done. Do them yourself only if `CLAUDE.md` or a project skill says the agent can edit scenes and prefabs. Task → `built`.
+4. **Play check.** Give the user the task's **Done when** as concrete steps, with the expected result from its Behaviour lines ("Enter Play mode, set coins to 0 in the Inspector, open the shop, tap Buy → expect the 'Not enough coins' popup"). Wait for their answer.
+   - **Works** → task `done`; tick its Behaviour lines (by ID, e.g. `B3`) in the spec.
+   - **Bug** → the fix loop below.
+5. **Commit** (if the user chose per-task commits): `feat(<feature>): <task summary>` (see `docs/standards/GIT_CONVENTIONS.md`). Otherwise list the files to commit. Either way the set includes:
+   - every new or changed file of the task **with its `.meta` file** (a new script or asset without its `.meta` breaks references for teammates);
+   - the spec;
+   - scenes and prefabs only if this task's Editor steps changed them. If `git diff` shows other changes in them too, ask before including them.
 
-If the spec turns out wrong or incomplete, stop and fix it with the user (a short `/grill` round), then continue.
+Then move to the next task.
 
-## 4. Hand back
+### Fix loop (the user reports a bug)
 
-Compile once more, list any Editor steps not yet done and every Behaviour line not yet confirmed (by ID) as play steps for the user, set the spec to `in-review`, and suggest `/review`, then a PR.
+1. Take what the user reports: what they did, what they saw, and any Console error with its stack trace. Ask for whatever is missing.
+2. Find the cause before changing code: read the code path the report points to and say what is wrong and why.
+3. Fix it inside the design, recompile, and give the same play check again.
+4. After **two** failed fixes for the same check, stop patching. Ask whether the design or the Behaviour line is wrong, and fix that with the user (`/design` or a short `/grill` round) before continuing.
+
+If the spec turns out wrong or incomplete at any point, stop and fix it with the user (a short `/grill` round), then continue.
+
+## 3. Hand back
+
+When the last task is `done`: compile once more, set the spec to `in-review`, and suggest `/review`, then a PR.
+
+Stopping before that (end of session, user leaves): list the tasks still `built` (play check pending) and any Editor steps not done, and suggest `/handoff`.
