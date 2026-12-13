@@ -13,6 +13,7 @@ Spec and task: $ARGUMENTS. If no spec is given, list specs with status `planned`
 
 - **Unity client only.** If `stack` in `docs/ProjectConfig.yaml` does not name Unity, say so and stop: on other stacks the user implements the spec directly, then runs `/review`.
 - Read the spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, `.claude/rules/` that match the code roots, `docs/standards/`, and ADRs for the area. Use any project skill in `.claude/skills/` that covers this stack or area; it wins over generic advice here.
+- **Session note.** Grep `docs/sessions/` for notes whose `Spec:` line names this spec, and read the newest one, if any. Take from it what only the note holds: a half-done task (files changed, what is left), an open fix loop (the bug as reported, what was tried, fix attempts used), Editor steps given but not confirmed. Start there. Ignore parts the spec or git already show as finished. If you use it, say so in one line (`Resuming from docs/sessions/<note>: …`).
 - The spec needs a task table (`/slice`). Size M/L also needs a `## Design` line (`/design`).
 - Work on the **current branch**, the one the user set. Do not create or switch branches.
 - Set the spec status to `in-progress` (it may already be, when resuming).
@@ -49,7 +50,7 @@ Then move to the next task.
 1. Take what the user reports: what they did, what they saw, and any Console error with its stack trace. Ask for whatever is missing.
 2. Find the cause before changing code: read the code path the report points to and say what is wrong and why.
 3. Fix it inside the design, recompile, and give the same play check again.
-4. After **two** failed fixes for the same check, stop patching. Ask whether the design or the Behaviour line is wrong, and fix that with the user (`/design <spec>`, or `/grill <spec>` to amend the Behaviour line) before continuing.
+4. After **two** failed fixes for the same check (attempts recorded in a session note count), stop patching. Ask whether the design or the Behaviour line is wrong, and fix that with the user (`/design <spec>`, or `/grill <spec>` to amend the Behaviour line) before continuing.
 
 If the spec turns out wrong or incomplete at any point, stop: the user runs `/grill <spec>` to amend it, then `/slice <spec>` if tasks change. Continue after that.
 

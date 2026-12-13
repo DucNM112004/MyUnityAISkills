@@ -50,7 +50,7 @@ idea  ──/grill───▶ docs/features/<name>.md   goal, scope, size, beha
       ──/build───▶ per task: code → compile → editor steps → you check "done when" in play
       ──/review──▶ Standards review + Spec review (incl. design drift), side by side
       ──PR──▶ merge
-end   ──/handoff──▶ docs/sessions/<date>-<time>-<topic>.md (the hook shows the newest note whose spec is still open)
+end   ──/handoff──▶ docs/sessions/<date>-<time>-<topic>.md (the hook shows the newest note whose spec is still open; /grill, /design, /slice and /build read the newest note for their spec and resume from it)
 ```
 
 Spec status: `specced → designed → planned → in-progress → in-review → done` (or `dropped`). If the spec or design proves wrong mid-build, `/grill <spec>` amends the spec, `/design <spec>` records a new design, and `/slice <spec>` re-slices the tasks that are not finished. Claude works one task at a time on your current branch and waits for your play check before the next.

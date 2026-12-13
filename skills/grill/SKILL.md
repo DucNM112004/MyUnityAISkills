@@ -15,6 +15,7 @@ Feature idea: $ARGUMENTS
 - Read `docs/GLOSSARY.md`. Find related work by Grep on the idea's nouns across `docs/adr/` and `docs/features/`, and read only the matches. Use the glossary's words.
 - If `docs/ProjectConfig.yaml` is missing, tell the user to run `/setup` first, and stop.
 - If the argument is the path of an existing spec, this is an amend: skip to **Amend an existing spec** below.
+- **Session note.** For an amend, read the newest note in `docs/sessions/` whose `Spec:` line names the spec. For a new idea, read the newest note with `Spec: none` whose **Where in the flow** shows an unfinished `/grill`, and ask whether this continues it. If you use a note, take its settled answers as settled and its open questions as the next round, and say so in one line (`Resuming from docs/sessions/<note>: …`).
 - If a spec in `docs/features/` already covers this idea:
   - still open (status not `done` or `dropped`) → offer to amend it instead of writing a second one;
   - `done` → write a new spec, and link the old one in its Goal (`Builds on docs/features/<old>.md`). Never reopen a `done` spec.
