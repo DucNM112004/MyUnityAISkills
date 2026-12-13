@@ -22,7 +22,7 @@ Feature idea: $ARGUMENTS
 
 ## 2. Grill
 
-Use the `grilling` skill's method: work the design tree in rounds, ask the whole frontier at once, numbered, each with your recommended answer. Look facts up yourself (code, docs) instead of asking.
+Use the `grilling` skill's method: work the design tree in short rounds of numbered questions, each with your recommended answer and its reason. Look facts up yourself (code, docs) instead of asking.
 
 **Round 1 always includes Scope and Size**, so the depth of later rounds fits the feature: a size S feature usually needs one or two rounds.
 

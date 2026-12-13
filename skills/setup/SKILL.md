@@ -29,7 +29,7 @@ Look at the project root and infer what you can, so the user only confirms:
 
 ## 2. Confirm
 
-Ask in one `grilling`-format round, each question with your detected value as the recommended answer: project name, stack, code roots, the commands, and the branch policy: **feature branches** (one branch per spec, merged by PR) or **one branch** (everyone works on the branch the team sets). The workflow never creates or switches branches either way; the policy is for the team.
+Ask all of these in one `grilling`-format round, each question with your detected value as the recommended answer: project name, stack, code roots, the commands, and the branch policy: **feature branches** (one branch per spec, merged by PR) or **one branch** (everyone works on the branch the team sets). The workflow never creates or switches branches either way; the policy is for the team.
 
 ## 3. Write
 
