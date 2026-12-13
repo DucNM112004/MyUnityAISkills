@@ -7,7 +7,7 @@ disable-model-invocation: true
 
 # /design — choose the code design before planning
 
-Spec: $ARGUMENTS (if empty, list `docs/features/*.md` with status `specced` and ask which one).
+Spec: $ARGUMENTS (if empty, list `docs/features/*.md` with status `specced`, plus `designed`, `planned` or `in-progress` for a re-design, and ask which one).
 
 This skill is for **Unity client** projects. The user does not need to know pattern names. You translate their answers about the game into code decisions, then show options as concrete consequences.
 
@@ -15,7 +15,7 @@ This skill is for **Unity client** projects. The user does not need to know patt
 
 Read `docs/ProjectConfig.yaml` and the spec's `Size`. Find the nearest existing feature with Grep on the spec's nouns.
 
-- **Not a Unity client** (`stack` in `docs/ProjectConfig.yaml` does not name Unity): this skill does not apply. Write `Design: default (/design is Unity-client only) — follows <nearest existing feature>` into the spec's `## Design` section, tell the user why, and suggest `/slice`. Stop.
+- **Not a Unity client** (`stack` in `docs/ProjectConfig.yaml` does not name Unity): this skill does not apply. Write `Design: default (/design is Unity-client only) — follows <nearest existing feature>` into the spec's `## Design` section, and tell the user why: `/design`, `/slice` and `/build` are Unity-client only, so on this project they implement the spec directly and then run `/review`. Stop.
 - **Size S:** write `Design: default (size S) — follows <nearest existing file>` into the spec's `## Design` section and suggest `/slice`. Stop.
 
 Otherwise run the whole skill.
@@ -76,7 +76,11 @@ Design: B (Type Object) — ~15 skills planned, designers tune cooldowns.
 - `PlayerSkills` (MonoBehaviour): owns slots, calls `Execute`, raises `SkillUsed`
 ```
 
-Set the spec status to `designed`. Write an ADR only if the choice becomes a rule other features must follow: use `.claude/skills/grill/templates/adr.md` and save it as `docs/adr/NNNN-<kebab-title>.md` (next free number).
+Set the spec status to `designed` only if it was `specced`; otherwise leave it as it is.
+
+**Re-design** (the spec already has a `## Tasks` table, e.g. `/build` found the design wrong): strike through the old Design line and keep it above the new one, so the history stays visible. Then suggest `/slice <spec>` to re-slice: it keeps finished tasks and adds rework tasks.
+
+Write an ADR only if the choice becomes a rule other features must follow: use `.claude/skills/grill/templates/adr.md` and save it as `docs/adr/NNNN-<kebab-title>.md` (next free number).
 
 ## 6. Finish
 

@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 Spec: $ARGUMENTS (if empty, list `docs/features/*.md` with status `specced`, `designed` or `in-progress` and ask which one).
 
-This skill is for **Unity client** projects. If `stack` in `docs/ProjectConfig.yaml` does not name Unity, say so and stop.
+This skill is for **Unity client** projects. If `stack` in `docs/ProjectConfig.yaml` does not name Unity, say so and stop: on other stacks the flow is `/grill` → implement the spec directly → `/review`.
 
 ## 1. Read and check
 

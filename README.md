@@ -2,7 +2,7 @@
 
 A library of Claude Code skills for a small game team. It is not a plugin: each project installs only the skills it needs into its own `.claude/skills/`, and commits them so the whole team gets the same ones.
 
-The workflow skills run every feature the same way: interview → design → slice → build (compile + your play check) → two-axis review → handoff. There are no automated tests in the flow: you verify by playing, and a project can add its own testing skill later. They assume no engine or language, except `/design` and `/slice`, which are for Unity client projects. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
+The workflow skills run every feature the same way: interview → design → slice → build (compile + your play check) → two-axis review → handoff. There are no automated tests in the flow: you verify by playing, and a project can add its own testing skill later. They assume no engine or language, except `/design`, `/slice` and `/build`, which are for Unity client projects. On other stacks (e.g. the game server) the flow is `/grill` → implement → `/review` → `/handoff`. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
 
 ## Install into a project
 
@@ -27,10 +27,10 @@ Then, in the project: `/setup`, and try the loop on a small feature with `/grill
 | Skill | Type | Needs | What it does | Writes |
 |---|---|---|---|---|
 | `setup` | command | grilling | One-time setup: detects stack and build command, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
-| `grill` | command | setup, grilling | Interviews you round by round until every decision is settled | `docs/features/<name>.md`, glossary, ADRs |
+| `grill` | command | setup, grilling | Interviews you round by round until every decision is settled; with a spec path, amends that spec | `docs/features/<name>.md`, glossary, ADRs |
 | `design` | command | grilling | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
 | `slice` | command | design | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
-| `build` | command | design | Per task: code inside the design, compile, your play check | code, spec status |
+| `build` | command | design | Per task: code inside the design, compile, editor steps, your play check (Unity client) | code, spec status |
 | `review` | command | — | Standards axis + Spec axis (incl. design drift); small diffs inline, large ones in two sub-agents | review report |
 | `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<time>-<topic>.md` |
 | `grilling` | knowledge | — | The round-based interview method | — |
@@ -53,7 +53,7 @@ idea  ──/grill───▶ docs/features/<name>.md   goal, scope, size, beha
 end   ──/handoff──▶ docs/sessions/<date>-<time>-<topic>.md (the hook shows the newest note whose spec is still open)
 ```
 
-Spec status: `specced → designed → planned → in-progress → in-review → done`. Claude works one task at a time on your current branch and waits for your play check before the next.
+Spec status: `specced → designed → planned → in-progress → in-review → done` (or `dropped`). If the spec or design proves wrong mid-build, `/grill <spec>` amends the spec, `/design <spec>` records a new design, and `/slice <spec>` re-slices the tasks that are not finished. Claude works one task at a time on your current branch and waits for your play check before the next.
 
 ### The design step
 
@@ -71,7 +71,7 @@ The workflow skills read stack facts from the project, in this order of authorit
 
 | Where | What goes there |
 |---|---|
-| `docs/ProjectConfig.yaml` | stack, build command, AI mode, main branch |
+| `docs/ProjectConfig.yaml` | stack, build command, main branch |
 | `CLAUDE.md`, `.claude/rules/` | rules Claude must follow (path-scoped rules load only for matching files) |
 | `docs/standards/` | coding and git standards for humans and the review |
 | `docs/adr/` | decisions that are costly to reverse |

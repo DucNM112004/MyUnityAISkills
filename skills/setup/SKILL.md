@@ -37,6 +37,6 @@ Never overwrite an existing file without showing the diff and asking.
 
 Run `commands.build` once if set, and record whether it works. Then tell the user:
 
-- The workflow: `/grill` → `/design` (size M/L) → `/slice` → `/build` → `/review` → `/handoff`.
+- The workflow: `/grill` → `/design` (size M/L) → `/slice` → `/build` → `/review` → `/handoff`. `/design`, `/slice` and `/build` are for Unity client projects; on any other stack (e.g. the game server) it is `/grill` → implement → `/review` → `/handoff`.
 - Stack knowledge lives in the project, not in the workflow skills: rules in `CLAUDE.md`, `.claude/rules/` and `docs/standards/`; reusable how-tos as project skills in `.claude/skills/<name>/SKILL.md`. Write them when a real feature needs one, not up front.
 - Commit `docs/`, `.claude/skills/`, `.claude/settings.json` (if the session-start hook was installed) and any `CLAUDE.md` change in one commit, so teammates get the same skills.

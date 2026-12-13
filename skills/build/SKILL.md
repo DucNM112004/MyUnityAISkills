@@ -1,6 +1,6 @@
 ---
 name: build
-description: Build a planned feature task by task from its spec in docs/features/ — the code that follows the spec's chosen design, compiled, wired in the editor, and confirmed by the user's play check, one task at a time. User-invoked after /slice.
+description: Build a planned feature task by task from its spec in docs/features/ — the code that follows the spec's chosen design, compiled, wired in the editor, and confirmed by the user's play check, one task at a time. User-invoked after /slice. Unity client projects only.
 argument-hint: "<docs/features/<name>.md> [task number]"
 disable-model-invocation: true
 ---
@@ -11,6 +11,7 @@ Spec and task: $ARGUMENTS. If no spec is given, list specs with status `planned`
 
 ## 0. Preconditions
 
+- **Unity client only.** If `stack` in `docs/ProjectConfig.yaml` does not name Unity, say so and stop: on other stacks the user implements the spec directly, then runs `/review`.
 - Read the spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, `.claude/rules/` that match the code roots, `docs/standards/`, and ADRs for the area. Use any project skill in `.claude/skills/` that covers this stack or area; it wins over generic advice here.
 - The spec needs a task table (`/slice`). Size M/L also needs a `## Design` line (`/design`).
 - Work on the **current branch**, the one the user set. Do not create or switch branches.
@@ -20,7 +21,7 @@ Spec and task: $ARGUMENTS. If no spec is given, list specs with status `planned`
 
 ## 1. Follow the design
 
-Build exactly the spec's `## Design` option (size S: the defaults table in `.claude/skills/design/references/patterns/index.md`, shaped like the nearest existing feature). Create only the types its sketch names. If it proves wrong or incomplete partway through, **stop and ask**: show what broke and the smallest change to the design, then update the spec's Design line once the user agrees. Never change the design silently.
+Build exactly the spec's `## Design` option (size S: the defaults table in `.claude/skills/design/references/patterns/index.md`, shaped like the nearest existing feature). Create only the types its sketch names. If it proves wrong or incomplete partway through, **stop and ask**: show what broke and the smallest change to the design, then have the user run `/design <spec>` to record the new design (it keeps the old line struck through). If tasks that are not `done` change, the user runs `/slice <spec>` to re-slice before you continue. Never change the design silently.
 
 When something happens that other systems may later react to (a landing, a hit, a purchase), expose it the way the design says (event, callback) so feedback such as effects and sounds can be added later without reworking this code.
 
@@ -48,9 +49,9 @@ Then move to the next task.
 1. Take what the user reports: what they did, what they saw, and any Console error with its stack trace. Ask for whatever is missing.
 2. Find the cause before changing code: read the code path the report points to and say what is wrong and why.
 3. Fix it inside the design, recompile, and give the same play check again.
-4. After **two** failed fixes for the same check, stop patching. Ask whether the design or the Behaviour line is wrong, and fix that with the user (`/design` or a short `/grill` round) before continuing.
+4. After **two** failed fixes for the same check, stop patching. Ask whether the design or the Behaviour line is wrong, and fix that with the user (`/design <spec>`, or `/grill <spec>` to amend the Behaviour line) before continuing.
 
-If the spec turns out wrong or incomplete at any point, stop and fix it with the user (a short `/grill` round), then continue.
+If the spec turns out wrong or incomplete at any point, stop: the user runs `/grill <spec>` to amend it, then `/slice <spec>` if tasks change. Continue after that.
 
 ## 3. Hand back
 
