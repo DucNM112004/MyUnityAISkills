@@ -1,11 +1,12 @@
 # Project configuration read by every workflow skill and hook. Written by /setup.
 
 project_name: "my-game"
-stack: ""                 # free text, e.g. "Unity 6 + uGUI" or "Go 1.23 + Postgres"
-code_roots: ["."]         # folders with the team's code
+stack: ""                 # e.g. "Unity 6000.0.23f1 + URP + uGUI" or "Go 1.23 + Postgres".
+                          # /design, /slice, /build and /review check this for the word "Unity".
+code_roots: ["."]         # folders with the team's code, e.g. ["Assets/_Game/Scripts"]
 
 commands:                 # how Claude checks the code; empty = ask the user to run it
-  build: ""               # compile check, e.g. "go build ./..."
+  build: ""               # compile check, e.g. the team's Unity CLI compile, or "go build ./..."
   lint: ""                # optional
   test: ""                # optional; /build runs it after each task if set
 

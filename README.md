@@ -26,7 +26,7 @@ Then, in the project: `/setup`, and try the loop on a small feature with `/grill
 
 | Skill | Type | Needs | What it does | Writes |
 |---|---|---|---|---|
-| `setup` | command | grilling | One-time setup: detects stack and build command, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
+| `setup` | command | grilling | One-time setup: detects stack, build command and branch policy, checks a Unity repo's git settings, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
 | `grill` | command | setup, grilling | Interviews you round by round until every decision is settled; with a spec path, amends that spec | `docs/features/<name>.md`, glossary, ADRs |
 | `design` | command | grilling | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
 | `slice` | command | design | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
