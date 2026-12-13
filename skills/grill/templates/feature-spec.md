@@ -5,7 +5,7 @@ Status: specced · Size: S / M / L · YYYY-MM-DD
 
 ## Goal
 
-1–2 sentences: what the player gets, and why it matters. Optional: "Like <game>: <what to copy>".
+1–2 sentences: what the player gets, and why it matters. Optional: "Like <game>: <what to copy>". If it came from a design document: "Source: <path> §<sections>".
 
 ## Scope
 

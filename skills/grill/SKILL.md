@@ -1,7 +1,7 @@
 ---
 name: grill
-description: Interview the user about a new feature or change until every decision is settled, then write the feature spec to docs/features/. Given an existing spec path, amends that spec instead. User-invoked entry point for every new piece of work, and for spec changes found later.
-argument-hint: "<feature idea in one sentence> | <docs/features/<name>.md to amend>"
+description: Interview the user about a new feature or change until every decision is settled, then write the feature spec to docs/features/. Can start from a design document (GDD). Given an existing spec path, amends that spec instead. User-invoked entry point for every new piece of work, and for spec changes found later.
+argument-hint: "<feature idea in one sentence> [GDD path] | <docs/features/<name>.md to amend> [new GDD path]"
 disable-model-invocation: true
 ---
 
@@ -18,11 +18,17 @@ Feature idea: $ARGUMENTS
 - If a spec in `docs/features/` already covers this idea:
   - still open (status not `done` or `dropped`) → offer to amend it instead of writing a second one;
   - `done` → write a new spec, and link the old one in its Goal (`Builds on docs/features/<old>.md`). Never reopen a `done` spec.
+- **Source document.** If the user names or pastes a design document (GDD, design notes, mockups), read it first, before any question. Grep the code for what it names (classes, values, existing features). A link Claude cannot open (Google Docs, Confluence): ask the user to export it as Markdown into the repo (e.g. `docs/gdd/`) or paste it.
 - If the idea is empty, ask for a one-sentence brief and confirm it before going on.
 
 ## 2. Grill
 
 Use the `grilling` skill's method: work the design tree in short rounds of numbered questions, each with your recommended answer and its reason. Look facts up yourself (code, docs) instead of asking.
+
+**With a source document**, what it settles counts as answered: don't ask it again. Ask only about:
+- the branches below that it leaves open (limits, out of scope, what is saved, who tunes what are often missing);
+- where it contradicts the current code or another spec, quoting both sides (`GDD §3: coins never go negative` vs `Wallet.Spend allows it (Wallet.cs:42)`);
+- what it says vaguely ("fast", "a few", "rare"): ask for a number or a rule.
 
 **Round 1 always includes Scope and Size**, so the depth of later rounds fits the feature: a size S feature usually needs one or two rounds.
 
@@ -57,7 +63,7 @@ Show the user, for confirmation: the **feature name**, Size, Out of scope, the B
 
 After the user's OK:
 
-1. Copy `.claude/skills/grill/templates/feature-spec.md` to `docs/features/<feature-name>.md` and fill it from the answers. Delete optional sections that are empty. Keep it short: every later phase reads this file.
+1. Copy `.claude/skills/grill/templates/feature-spec.md` to `docs/features/<feature-name>.md` and fill it from the answers. If there is a source document, add its path and the sections used to the Goal (`Source: docs/gdd/shop.md §2–4`). Delete optional sections that are empty. Keep it short: every later phase reads this file.
 2. Write the Behaviour lines with stable IDs, `B<n>: action → expected result`.
 3. New domain terms → add to `docs/GLOSSARY.md` (create from `.claude/skills/setup/templates/GLOSSARY.md` if missing), with `In code` as `—`: `/build` fills it in when it creates the type.
 4. A decision that is hard to reverse, surprising, or a real trade-off → write an ADR with `.claude/skills/grill/templates/adr.md` as `docs/adr/NNNN-<kebab-title>.md` (next free number). Do not write ADRs for obvious choices.
@@ -73,7 +79,7 @@ Used when a spec proves wrong or incomplete later (often from `/build` or `/desi
 
 If the spec's status is `done`, don't amend it: suggest a new spec that links to it (step 1).
 
-1. Read the spec and its related ADRs. Ask only about what changes, in the `grilling` round format. Do not re-grill settled parts.
+1. Read the spec and its related ADRs. If the user gives a new version of the source document, compare it with the spec and ask only about the differences; update the Source line. Ask only about what changes, in the `grilling` round format. Do not re-grill settled parts.
 2. Edit the spec in place, checking new and changed lines as in step 3. Behaviour IDs are stable:
    - a new line takes the next free number;
    - a changed line keeps its ID and is unticked (it needs a new play check);
