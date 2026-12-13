@@ -32,7 +32,9 @@ Each line is an action and what the player should see. It is both the acceptance
 
 ## Open questions
 
-- …
+<!-- decisions deferred during /grill; delete the section if none. /slice waits for the ones that block tasks. -->
+
+- <question> — answers: <who> · blocks: <B-IDs, or nothing>
 
 ## Design
 

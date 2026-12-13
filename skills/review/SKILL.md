@@ -21,7 +21,7 @@ Arguments: $ARGUMENTS
 Use the fixed point the user gave (SHA, branch, tag, `HEAD~3`…). If none:
 
 - **On another branch:** the merge-base with `team.main_branch` from `docs/ProjectConfig.yaml` (default `main`).
-- **On the main branch itself** (the merge-base would be `HEAD`, an empty diff): find where the feature started. Identify the spec first (step 2), then `git log --oneline --grep "(<feature>)"`; the fixed point is the parent of the oldest match. Show it with its commit subject and ask the user to confirm. If nothing matches, ask for a commit.
+- **On the main branch itself** (the merge-base would be `HEAD`, an empty diff): find where the feature started. Identify the spec first (step 2), then `git log --oneline --grep "(<feature>)"`, where `<feature>` is the spec's file name without `.md`; the fixed point is the parent of the oldest match. Show it with its commit subject and ask the user to confirm. If nothing matches, ask for a commit.
 
 The diff is `git diff --merge-base <fixed-point>` plus untracked files (`git ls-files --others --exclude-standard`). List commits with `git log <fixed-point>..HEAD --oneline`.
 
