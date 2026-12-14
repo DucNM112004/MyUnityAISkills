@@ -24,7 +24,7 @@ Otherwise run the whole skill.
 
 - The spec, `CLAUDE.md`, `.claude/rules/` and `docs/standards/` (project rules win over everything below), and related ADRs in `docs/adr/`.
 - **Session note.** Grep `docs/sessions/` for notes whose `Spec:` line names this spec, and read the newest one, if any. If it shows `/design` stopped with answers given or options awaiting a choice, continue from there: re-check the options against the code, then present them again instead of starting over. Ignore parts the spec or git already show as finished. If you use it, say so in one line (`Resuming from docs/sessions/<note>: …`).
-- The code the feature touches, and the **one or two existing features most like this one**: find them with Grep on the spec's nouns, then read only those files. How they solved it is the strongest input.
+- The code the feature touches, and the **one or two existing features most like this one**: find them with Grep on the spec's nouns, then read only those files. How they solved it is the strongest input. To see where a script, prefab or ScriptableObject is used, Grep the `guid` from its `.meta` in `*.prefab`, `*.unity` and `*.asset`; Inspector callbacks appear as `m_MethodName: <Method>`. A C# search alone misses both.
 - A project skill in `.claude/skills/` for this project's architecture, if one exists: where it disagrees with the pattern catalog, it wins.
 - The pattern catalog's index, `.claude/skills/design/references/patterns/index.md`: the defaults (option A) and the signal that justifies each pattern. Do not read the other files in that folder up front.
 

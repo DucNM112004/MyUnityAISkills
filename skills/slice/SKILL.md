@@ -16,7 +16,7 @@ This skill is for **Unity client** projects. If `stack` in `docs/ProjectConfig.y
 - The spec, `docs/ProjectConfig.yaml`, `CLAUDE.md`, related ADRs.
 - **Session note.** Grep `docs/sessions/` for notes whose `Spec:` line names this spec, and read the newest one, if any. If it shows an unconfirmed `/slice` draft, start from that draft and the changes the user asked for. Ignore parts the spec or git already show as finished. If you use it, say so in one line (`Resuming from docs/sessions/<note>: …`).
 - The spec's `## Design`. If it is empty and `Size` is M or L, stop and suggest `/design` first. Size S: use the defaults table in `.claude/skills/design/references/patterns/index.md` and the shape of the nearest existing feature.
-- The code the feature touches: the real scripts, prefabs and scenes. Do not plan against imagined structure. Note how the game lets a tester reach a state (debug menu, cheat commands, test scenes); step 4 needs it.
+- The code the feature touches: the real scripts, prefabs and scenes. Do not plan against imagined structure. Find which prefabs and scenes use a script or asset by Grepping the `guid` from its `.meta` in `*.prefab`, `*.unity` and `*.asset`, and Inspector callbacks by `m_MethodName: <Method>`; these are where Editor steps land. Note how the game lets a tester reach a state (debug menu, cheat commands, test scenes); step 4 needs it.
 - The spec's existing `## Tasks` table, if any (see re-slicing in step 4).
 
 Before slicing:
