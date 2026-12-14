@@ -35,7 +35,7 @@ In order:
 
 1. A spec path the user passed.
 2. `docs/features/*.md` with status `in-review` (where `/build` leaves it), then `in-progress`. If several match, use the branch name and commit scopes to pick, or ask.
-3. Feature names in commit messages (`feat(<feature>): ...`).
+3. Feature names in commit messages (`feat(<feature>): ...`, or `refactor(<feature>): ...` for a rework spec).
 4. Otherwise ask. If there is none, the **Spec** axis is skipped and reported as "no spec available".
 
 ### 3. Identify the standards sources
@@ -59,6 +59,8 @@ On top of those, the Standards axis carries the smell baseline in `.claude/skill
 
 **Spec brief:** "Report: (a) Behaviour lines (cite their IDs, e.g. B3) or requirements missing or partial; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong, including the bug patterns in `defects.md`. Look past the changed lines: base and derived classes, which override actually runs, the callers, and whether a new field or reference reaches every flow that needs it (a derived class can inherit the behaviour without the reference it needs); (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Then, as a separate list, (e) **not verified in play**: tasks in `## Tasks` that are not `done`, and Behaviour lines not ticked (by ID). A ticked line can still be wrong in code; report it under (c), but the user has played it. Under 400 words."
 
+**Rework spec** (`Kind: rework`): add to the Spec brief: "(a) also covers the Target lines (T IDs): run each line's named check and report the ones that fail. (b) is any change the player could see, since a rework must change none. Report every change to an item under `## Must not change` as a hard violation, quoting the item."
+
 **Finding rules (both axes):** "Write each finding as trigger → what goes wrong → consequence, with `file:line`. Before reporting one, look for what would disprove it (a guard, a caller, an override, a value assigned at runtime or in the Inspector) and drop it if you find that. A claim about every case ('never unsubscribed', 'no caller reaches it') needs every site read. Report nothing about code you did not read: list it as not verified. Mark each finding confirmed (you saw it happen in the code) or possible (it depends on a condition you could not check)."
 
 ### 5. Check the findings
@@ -73,7 +75,7 @@ End with one line: findings per axis and the worst issue within each axis. Then 
 
 ### 7. Close the feature
 
-When the Spec axis has no findings, every task is `done`, every Behaviour line is ticked, and Standards has no hard violations (judgement calls may remain), offer to set the spec's status to `done`. Set it only when the user says yes. Otherwise leave it `in-review` and say what is still in the way.
+When the Spec axis has no findings, every task is `done`, every Behaviour line (and, in a rework spec, every Target line) is ticked, and Standards has no hard violations (judgement calls may remain), offer to set the spec's status to `done`. Set it only when the user says yes. Otherwise leave it `in-review` and say what is still in the way.
 
 **Knowledge check** (when the spec is set to `done`): did this feature teach something a future session would get wrong without being told? Look at the diff, this conversation and the spec's session notes in `docs/sessions/`: a new entry point or command, who owns a system now, a convention settled in chat, a correction the user made to Claude in the fix loop ("we don't use singletons here"). Propose each as one line with its target file (`CLAUDE.md`, `.claude/rules/<area>.md`, `docs/standards/<file>.md`), and write only the lines the user accepts. If `docs/ARCHITECTURE.md` exists and the feature changed an area's owner, plug-in point or lifecycle, or added a reusable building block, propose the change to that section (with a new `Checked:` date) the same way. Skip what the spec, an ADR or the code already says. If nothing qualifies, say `Knowledge: no changes` and write nothing.
 

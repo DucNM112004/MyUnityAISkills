@@ -38,6 +38,8 @@ Order:
 
 Size S feature: one task per Behaviour line (one task in all if there are only one or two); no ordering discussion.
 
+**Rework spec** (`Kind: rework`): there is nothing new to see, so slice by safe steps instead of tracer bullets. Every task leaves the game compiling and playing as before: build the new owner next to the old one, move callers over a few at a time, and remove the old path in the last task. The **Behaviour** column lists the `B` lines whose code the task touches (found by Grep and GUID) and the `T` lines it completes; **Done when** replays those B lines (`replay B2, B3: <setup and action>`). The last task's Done when replays every B line. Coverage: every B and every T line appears in at least one task.
+
 **Too big:** more than ~8 tasks means the feature is too big for one spec. Propose a split into two specs, each playable on its own (which Behaviour lines go where), and ask before slicing further.
 
 ## 3. Editor wiring

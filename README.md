@@ -28,7 +28,7 @@ Then, in the project: `/setup`; on a project with much existing code, `/map` onc
 |---|---|---|---|---|
 | `setup` | command | grilling | One-time setup: detects stack, build command and branch policy, checks a Unity repo's git settings, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
 | `map` | command | setup, grilling, grill | Maps an existing project: per area the owner, where new code plugs in, lifecycle and one working example; `/map <area>` refreshes one area | `docs/ARCHITECTURE.md` |
-| `grill` | command | setup, grilling | Interviews you round by round until every decision is settled; with a spec path, amends that spec | `docs/features/<name>.md`, glossary, ADRs |
+| `grill` | command | setup, grilling | Interviews you round by round until every decision is settled; with a spec path, amends that spec; `/grill rework …` specs a restructure that keeps what the player sees | `docs/features/<name>.md`, glossary, ADRs |
 | `design` | command | grilling | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
 | `slice` | command | design | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
 | `build` | command | design | Per task: code inside the design, compile, editor steps, your play check (Unity client) | code, spec status |
@@ -59,6 +59,8 @@ end   ──/handoff──▶ docs/sessions/<date>-<time>-<topic>.md (the hook s
 ```
 
 Spec status: `specced → designed → planned → in-progress → in-review → done` (or `dropped`). If the spec or design proves wrong mid-build, `/grill <spec>` amends the spec, `/design <spec>` records a new design, and `/slice <spec>` re-slices the tasks that are not finished. Claude works one task at a time on your current branch and waits for your play check before the next.
+
+**Rework specs** (`/grill rework <what>` or `/grill rework docs/audits/<report>.md R3`) change how code is built while the player sees no difference. They use the same flow and file, with `Kind: rework`: Behaviour lines are what works **today** (played once as a baseline before `/build` starts; a line that fails then is a bug, not part of the rework), Target lines (`T1`) say what is true in the code afterwards, and Must not change lists saved data, Inspector values, references and APIs. `/slice` cuts safe steps that keep the game playable, each replaying the lines it touches; `/build` commits as `refactor(<name>)`; `/review` checks the Target lines, treats any visible change as scope creep and any Must-not-change change as a hard violation.
 
 ### The design step
 

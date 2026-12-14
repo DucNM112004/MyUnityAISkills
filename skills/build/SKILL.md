@@ -19,6 +19,7 @@ Spec and task: $ARGUMENTS. If no spec is given, list specs with status `planned`
 - Set the spec status to `in-progress` (it may already be, when resuming).
 - **Where to start:** the given task number, or else the first task that is not `done` (a `built` task only needs its play check). A given task's **Depends on** tasks must be `done` or `built`; if not, say which and ask.
 - Ask once: commit after each task, or leave committing to the user?
+- **Rework spec** (`Kind: rework`) whose Behaviour section says `Baseline: not played yet`: before the first task, give the user every B line as a play check on the **current** code. All work → write `Baseline: played YYYY-MM-DD, all lines work`. A line that fails today is a bug, not part of the rework: stop, and let the user strike it with a reason (`/grill <spec>`) or fix it as its own change first. Never fix it inside the rework.
 
 ## 1. Follow the design
 
@@ -46,7 +47,8 @@ Show the task (number, Behaviour IDs, Done when) and start. For each task, in th
    - **Works** → task `done`; tick its Behaviour lines (by ID, e.g. `B3`) in the spec.
    - **Bug** → the fix loop below.
    - **Rework task** (`Rework #n`, added by `/slice` after a design change): its Behaviour lines are already ticked, and its play check replays them to prove the rework kept them working. Works → task `done`, lines stay ticked. A line that no longer works → untick it, then the fix loop.
-5. **Commit** (if the user chose per-task commits): `feat(<feature>): <task summary>`, where `<feature>` is the spec's file name without `.md` (see `docs/standards/GIT_CONVENTIONS.md`). Otherwise list the files to commit. Either way the set includes:
+   - **Rework spec** task: the play check replays its B lines. Works → task `done`, tick those B lines, and tick each `T` line the task completes after running the check that line names (say what the Grep or read showed). A replayed line that a later task breaks is unticked again.
+5. **Commit** (if the user chose per-task commits): `feat(<feature>): <task summary>`, or `refactor(<feature>): …` for a rework spec, where `<feature>` is the spec's file name without `.md` (see `docs/standards/GIT_CONVENTIONS.md`). Otherwise list the files to commit. Either way the set includes:
    - every new or changed file of the task **with its `.meta` file** (a new script or asset without its `.meta` breaks references for teammates);
    - the spec;
    - scenes and prefabs only if this task's Editor steps changed them. If `git diff` shows other changes in them too, ask before including them.

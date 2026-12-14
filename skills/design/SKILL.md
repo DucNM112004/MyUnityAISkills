@@ -20,6 +20,8 @@ Read `docs/ProjectConfig.yaml` and the spec's `Size`. Find the nearest existing 
 
 Otherwise run the whole skill.
 
+**Rework spec** (`Kind: rework`): the same steps, with three changes. In step 2, ask what the rework should make easy (the next change the team expects) instead of how the feature will change. Option A is the smallest change that makes every Target line true. "Add the next one" uses that expected change, and "Risk" names the spec's Must not change items each option touches.
+
 ## 1. Read (targeted, not the whole tree)
 
 - The spec, `CLAUDE.md`, `.claude/rules/` and `docs/standards/` (project rules win over everything below), and related ADRs in `docs/adr/`.

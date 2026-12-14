@@ -54,7 +54,7 @@ After the last part, look at what single parts could not see:
 
 Rank the risks: data loss and broken builds first, then broken core flows, then how many parts share it, then cost to fix. For each top item (at most ~10) write the change, why (its consequence), its size (S/M/L) and the **next step**:
 
-- `spec`: a planned change, run through `/grill`. Its Behaviour lines are the current behaviour that must keep working, written as play checks.
+- `spec`: a planned change. If the player should see no difference, it is a rework spec: `/grill rework <report path> R<n>`. Otherwise a feature spec through `/grill`.
 - `ADR`: the team must decide first (for example, moving away from singletons).
 - `rule`: a project choice to make explicit.
 

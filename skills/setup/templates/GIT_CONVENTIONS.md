@@ -28,7 +28,7 @@ Everyone works on `main` (or the branch the team sets). Pull with rebase before 
 ```
 
 - Types: `feat`, `fix`, `refactor`, `test`, `perf`, `docs`, `chore`, `build`, `ci`.
-- Scope: the feature (its spec's file name in `docs/features/`, without `.md`) or the module, e.g. `feat(double-jump): add coyote time`, `fix(wallet): reject negative spend`.
+- Scope: the feature (its spec's file name in `docs/features/`, without `.md`) or the module, e.g. `feat(double-jump): add coyote time`, `fix(wallet): reject negative spend`. A rework spec (`Kind: rework`) commits as `refactor(<name>): …`, e.g. `refactor(save-rework): move PlayerPrefs writes into SaveService`.
 - A `fix` commit names the root cause in the body.
 - Commit specs, ADRs and session notes with the code they describe.
 - Unity: commit every new or changed asset with its `.meta` file.

@@ -1,7 +1,7 @@
 ---
 name: grill
-description: Interview the user about a new feature or change until every decision is settled, then write the feature spec to docs/features/. Can start from a design document (GDD). Given an existing spec path, amends that spec instead. User-invoked entry point for every new piece of work, and for spec changes found later.
-argument-hint: "<feature idea in one sentence> [GDD path] | <docs/features/<name>.md to amend> [new GDD path]"
+description: Interview the user about a new feature or change until every decision is settled, then write the feature spec to docs/features/. Can start from a design document (GDD). Given an existing spec path, amends that spec instead. In rework mode, specs a restructure that keeps what the player sees (often an /audit item). User-invoked entry point for every new piece of work, and for spec changes found later.
+argument-hint: "<feature idea in one sentence> [GDD path] | rework <what, or docs/audits/<report>.md R<n>> | <docs/features/<name>.md to amend> [new GDD path]"
 disable-model-invocation: true
 ---
 
@@ -16,6 +16,7 @@ Feature idea: $ARGUMENTS
 - If `docs/ARCHITECTURE.md` exists, read its Lookup and only the sections the idea touches (Grep `^## ` for the headings). Use them for `Found:` lines; check a fact in the code before a decision rests on it.
 - If `docs/ProjectConfig.yaml` is missing, tell the user to run `/setup` first, and stop.
 - If the argument is the path of an existing spec, this is an amend: skip to **Amend an existing spec** below.
+- If the argument starts with `rework`, or names an audit report item (`docs/audits/<report>.md R3`), this is a rework: finish this section, then go to **Rework spec** below. If a feature turns out, while grilling, to add nothing the player can see, offer to switch to rework mode.
 - **Session note.** For an amend, read the newest note in `docs/sessions/` whose `Spec:` line names the spec. For a new idea, read the newest note with `Spec: none` whose **Where in the flow** shows an unfinished `/grill`, and ask whether this continues it. If you use a note, take its settled answers as settled and its open questions as the next round, and say so in one line (`Resuming from docs/sessions/<note>: …`).
 - If a spec in `docs/features/` already covers this idea:
   - still open (status not `done` or `dropped`) → offer to amend it instead of writing a second one;
@@ -74,6 +75,31 @@ After the user's OK:
 ## 4. Finish
 
 Show the spec path and a 3-line summary, then suggest the next command: size M/L → `/design docs/features/<name>.md`; size S → `/slice docs/features/<name>.md`. If `## Open questions` has entries that block tasks, say who must answer them before `/slice`. If `stack` does not name Unity, `/design`, `/slice` and `/build` do not apply: say so, and suggest implementing the spec directly, then `/review`. Do not write code in this skill.
+
+## Rework spec
+
+A rework changes how the code is built while the player sees no difference: an `/audit` priority, an ADR that moves away from a pattern, a system that blocks the next feature. Its spec has `Kind: rework` and lives in `docs/features/` like any spec. The later commands read the same sections (`## Behaviour`, `## Design`, `## Tasks`), so the flow is the same: `/design` (size M/L) → `/slice` → `/build` → `/review`.
+
+1. **Load.** Read the source: the audit report item and the code it cites, the ADR, or the user's description. Find the code involved with Grep (owners, callers, the screens and saves it reaches); on Unity also by GUID and `m_MethodName` in prefabs, scenes and assets. Facts are your job.
+2. **Grill** in rounds, as in step 2. Round 1 always includes Problem, Scope and Size. The tree covers:
+
+   | Branch | Ask about |
+   |---|---|
+   | Problem | What hurts today and its consequence: a bug class, the cost of the next feature, a build break, data at risk. "It is messy" is not a consequence; if none can be named, recommend not doing the rework. |
+   | Target | What is true in the code afterwards, checkable by reading or Grep (`only SaveService writes PlayerPrefs`, `nothing in Core/ references a UI type`). |
+   | Behaviour to keep | What the player sees that runs through this code. Draft it from the code (screens, flows, saves it reaches), then ask the user to confirm and add what the code can't show. |
+   | Must not change | Saved data (keys, format), serialized fields and their Inspector values, asset references and GUIDs, Addressables addresses, public APIs other code uses, the server contract. Find them in the code; the user confirms. Changing one is a migration: it needs an ADR and its own Behaviour line (`Load a save from before the rework → coins still 70`). |
+   | Scope | Which owners and folders are in. Out of scope always includes new behaviour (→ a feature spec) and bugs found on the way (→ their own fix or spec). |
+
+   **Size:** S = one owner, about 5 files or fewer, and no type that other code uses changes; M = one system, or types other code uses change; L = several systems: propose splitting into reworks that each leave the game working, and grill one at a time.
+3. **Confirm, then write.** Check each line:
+   - **Behaviour** (`B<n>`): one action and one result the player sees **today**, concrete enough to play. It must pass on the current code: `/build` plays every line once before the first task, and a line that fails then is a bug, not part of the rework.
+   - **Target** (`T<n>`): one statement about the code, with the Grep or read that proves it (`check: Grep "PlayerPrefs.Set" outside Save/ finds nothing`).
+
+   Show the user: the name (kebab, ending in `-rework`, e.g. `save-rework`; it is the file name and the commit scope, and `/build` commits as `refactor(<name>): …`), Size, Target, Behaviour, Must not change, Out of scope and Open questions. After the user's OK, copy `.claude/skills/grill/templates/rework-spec.md` to `docs/features/<name>.md` and fill it, with the source in the Goal (`Source: docs/audits/2026-12-14-all.md R3`). Write an ADR when the rework leaves a pattern the project used on purpose, or changes something under Must not change. Set status `specced`; leave `## Design` empty.
+4. **Finish** as in step 4.
+
+Amending a rework spec works as below; `T` IDs follow the same rules as `B` IDs.
 
 ## Amend an existing spec
 
