@@ -27,7 +27,7 @@ The diff is `git diff --merge-base <fixed-point>` plus untracked files (`git ls-
 
 Confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty before going further. A bad ref or empty diff fails here, not inside two sub-agents.
 
-Ignore generated and serialized-asset noise (engine metadata files, scene/prefab/asset YAML, lock files) in the code review; mention those changes only as a list.
+Ignore generated and serialized-asset noise (engine metadata files, scene/prefab/asset YAML, lock files) in the code review; mention those changes only as a list. Exception on Unity projects: the data-safety checks in `unity-smells.md` (step 3) do look at `.meta` files.
 
 ### 2. Identify the spec
 
@@ -47,7 +47,7 @@ Collect every file that says how code should be written:
 - `docs/standards/*.md` (coding, naming, git conventions)
 - Relevant ADRs in `docs/adr/`
 
-On top of those, the Standards axis carries the smell baseline in `.claude/skills/review/references/smells.md`, plus `.claude/skills/review/references/unity-smells.md` when `stack` in `docs/ProjectConfig.yaml` names Unity (judgement calls, project rules override). Pass their **paths**, not their text, to a sub-agent.
+On top of those, the Standards axis carries the smell baseline in `.claude/skills/review/references/smells.md`, plus `.claude/skills/review/references/unity-smells.md` when `stack` in `docs/ProjectConfig.yaml` names Unity. Smells are judgement calls; the Unity file's data-safety checks are hard violations. Project rules override both. Pass their **paths**, not their text, to a sub-agent.
 
 ### 4. Run both axes
 
@@ -55,7 +55,7 @@ On top of those, the Standards axis carries the smell baseline in `.claude/skill
 
 **Large diff:** spawn two sub-agents in one message and aggregate what they return. Each prompt gets the diff commands, the commit list and its brief; the Standards one also gets the standards file paths and the smell baseline path.
 
-**Standards brief:** "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline smell, named, with the hunk quoted. Separate hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
+**Standards brief:** "Report, per file/hunk, (a) every place the diff violates a documented standard, citing the file and rule; (b) any baseline data-safety violation or smell, named, with the hunk quoted. Data-safety violations are hard violations; smells are judgement calls. Separate hard violations from judgement calls. Skip anything tooling enforces. Under 400 words."
 
 **Spec brief:** "Report: (a) Behaviour lines (cite their IDs, e.g. B3) or requirements missing or partial; (b) behaviour in the diff the spec did not ask for (scope creep); (c) requirements that look implemented but wrong; (d) **design drift**: code that departs from the spec's `## Design` option, and any abstraction (interface, base class, event channel, pool, state machine, manager) the design does not name. For contract changes, check both sides match the contract version. Quote the spec line for each finding. Then, as a separate list, (e) **not verified in play**: tasks in `## Tasks` that are not `done`, and Behaviour lines not ticked (by ID). A ticked line can still be wrong in code; report it under (c), but the user has played it. Under 400 words."
 
