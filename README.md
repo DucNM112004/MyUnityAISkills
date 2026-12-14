@@ -33,10 +33,11 @@ Then, in the project: `/setup`; on a project with much existing code, `/map` onc
 | `slice` | command | design | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
 | `build` | command | design | Per task: code inside the design, compile, editor steps, your play check (Unity client) | code, spec status |
 | `review` | command | — | Standards axis + Spec axis (incl. design drift); small diffs inline, large ones in two sub-agents | review report |
+| `audit` | command | map, review | Report-only audit of existing code, part by part from the map, with `/review`'s check lists; separates risks from the project's own conventions, ranks fixes, proposes rule lines. Never changes code | `docs/audits/<date>-<scope>.md` |
 | `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<time>-<topic>.md` |
 | `grilling` | knowledge | — | The round-based interview method | — |
 
-Presets: `workflow` (setup, map, grill, design, slice, build, review, handoff) and `all`.
+Presets: `workflow` (setup, map, grill, design, slice, build, review, handoff) and `all` (the workflow plus `audit` and `grilling`).
 
 `docs/ARCHITECTURE.md` (from `/map`) and ADRs answer different questions. The map says **what exists now and how it connects** (where saving lives, how a popup opens) and changes as the code changes. An ADR says **why one decision was made** and is never edited, only superseded. The map links to ADRs instead of repeating them; where code contradicts an ADR, `/map` reports the conflict and never rewrites the ADR. `/grill`, `/design` and `/slice` read the map's Lookup first, and `/review`'s knowledge check proposes map updates when a feature changes an area.
 

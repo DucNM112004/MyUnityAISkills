@@ -80,6 +80,6 @@ The top `Checked:` line (date and short commit) changes only on a full run.
 
 Show the path; the counts of Traced, Located and Absent areas, naming the Located ones and what is missing; and any open questions. Suggest committing the map.
 
-Tell the user: `/grill`, `/design` and `/slice` now read the Lookup first; `/review`'s knowledge check proposes map updates when a feature changes an area; run `/map <area>` when an area changes outside the feature flow.
+Tell the user: `/grill`, `/design` and `/slice` now read the Lookup first; `/review`'s knowledge check proposes map updates when a feature changes an area; run `/map <area>` when an area changes outside the feature flow. If `.claude/skills/audit/` is installed, `/audit` can now assess the code area by area.
 
 Stopping before the end: suggest `/handoff`, so the next `/map` resumes from the note.
