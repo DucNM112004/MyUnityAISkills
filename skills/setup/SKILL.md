@@ -49,6 +49,7 @@ Run `commands.build` once if set. If it fails or cannot run, show the output and
 Then tell the user:
 
 - The workflow for this stack. Unity client: `/grill` → `/design` (size M/L) → `/slice` → `/build` → `/review` → `/handoff`. Any other stack (e.g. the game server): `/grill` → implement → `/review` → `/handoff`; `/design`, `/slice` and `/build` are Unity-client only.
+- A project with much existing code: run `/map` once before the first `/grill`. It writes `docs/ARCHITECTURE.md`, which `/grill`, `/design` and `/slice` read first.
 - Unity repo check items still missing (Force Text, Visible Meta Files, large-binary plan). These are Editor and team settings: say where to change them (Project Settings → Editor → Asset Serialization; Project Settings → Version Control) and don't change them yourself.
 - Stack knowledge lives in the project, not in the workflow skills: rules in `CLAUDE.md`, `.claude/rules/` and `docs/standards/`; reusable how-tos as project skills in `.claude/skills/<name>/SKILL.md`. Write them when a real feature needs one, not up front.
 - Commit `docs/`, `.claude/skills/`, `.claude/settings.json` (if the session-start hook was installed), `.gitignore` and any `CLAUDE.md` change in one commit, so teammates get the same skills.

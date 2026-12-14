@@ -20,13 +20,14 @@ node install.js <project> --remove handoff
 - `.claude/workflow-skills.json` in the project records what was installed. `--update` skips any skill whose files were edited in the project (`--force` overwrites), and the installer never touches a `.claude/skills/` folder it did not install.
 - `--hook` copies `hooks/session-start.js` to `.claude/hooks/` and adds it to `.claude/settings.json`.
 
-Then, in the project: `/setup`, and try the loop on a small feature with `/grill <idea>`.
+Then, in the project: `/setup`; on a project with much existing code, `/map` once; then try the loop on a small feature with `/grill <idea>`.
 
 ## Skills
 
 | Skill | Type | Needs | What it does | Writes |
 |---|---|---|---|---|
 | `setup` | command | grilling | One-time setup: detects stack, build command and branch policy, checks a Unity repo's git settings, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
+| `map` | command | setup, grilling, grill | Maps an existing project: per area the owner, where new code plugs in, lifecycle and one working example; `/map <area>` refreshes one area | `docs/ARCHITECTURE.md` |
 | `grill` | command | setup, grilling | Interviews you round by round until every decision is settled; with a spec path, amends that spec | `docs/features/<name>.md`, glossary, ADRs |
 | `design` | command | grilling | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
 | `slice` | command | design | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
@@ -35,7 +36,9 @@ Then, in the project: `/setup`, and try the loop on a small feature with `/grill
 | `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<time>-<topic>.md` |
 | `grilling` | knowledge | — | The round-based interview method | — |
 
-Presets: `workflow` (setup, grill, design, slice, build, review, handoff) and `all`.
+Presets: `workflow` (setup, map, grill, design, slice, build, review, handoff) and `all`.
+
+`docs/ARCHITECTURE.md` (from `/map`) and ADRs answer different questions. The map says **what exists now and how it connects** (where saving lives, how a popup opens) and changes as the code changes. An ADR says **why one decision was made** and is never edited, only superseded. The map links to ADRs instead of repeating them; where code contradicts an ADR, `/map` reports the conflict and never rewrites the ADR. `/grill`, `/design` and `/slice` read the map's Lookup first, and `/review`'s knowledge check proposes map updates when a feature changes an area.
 
 `slice` has that name because `/plan` is a Claude Code built-in command.
 
@@ -44,6 +47,7 @@ ADRs (`docs/adr/NNNN-*.md`) are plain files: `/grill`, `/design` and `/build` wr
 ## The workflow
 
 ```
+once  ──/map─────▶ docs/ARCHITECTURE.md      existing projects: areas, owners, plug-in points, examples
 idea  ──/grill───▶ docs/features/<name>.md   goal, scope, size, behaviour lines, tunables, contract
       ──/design──▶ chosen code design in the spec (size M/L; size S skips it)
       ──/slice───▶ vertical-slice task table along the design

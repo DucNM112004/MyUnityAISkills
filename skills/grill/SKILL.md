@@ -13,6 +13,7 @@ Feature idea: $ARGUMENTS
 
 - Read `docs/ProjectConfig.yaml` and `CLAUDE.md`.
 - Read `docs/GLOSSARY.md`. Find related work by Grep on the idea's nouns across `docs/adr/` and `docs/features/`, and read only the matches. Use the glossary's words.
+- If `docs/ARCHITECTURE.md` exists, read its Lookup and only the sections the idea touches (Grep `^## ` for the headings). Use them for `Found:` lines; check a fact in the code before a decision rests on it.
 - If `docs/ProjectConfig.yaml` is missing, tell the user to run `/setup` first, and stop.
 - If the argument is the path of an existing spec, this is an amend: skip to **Amend an existing spec** below.
 - **Session note.** For an amend, read the newest note in `docs/sessions/` whose `Spec:` line names the spec. For a new idea, read the newest note with `Spec: none` whose **Where in the flow** shows an unfinished `/grill`, and ask whether this continues it. If you use a note, take its settled answers as settled and its open questions as the next round, and say so in one line (`Resuming from docs/sessions/<note>: …`).
