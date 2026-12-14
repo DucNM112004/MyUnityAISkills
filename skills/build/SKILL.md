@@ -40,11 +40,12 @@ Never create or edit a `.meta` file (Unity generates it on import; its `guid` is
 Show the task (number, Behaviour IDs, Done when) and start. For each task, in this order:
 
 1. **Implement** the task's code, inside the design and no more. When you create a type for a term in `docs/GLOSSARY.md`, fill that term's `In code` cell.
-2. **Compile.** Run `commands.build` (plus `commands.lint` and `commands.test` if set). Never claim it compiles without real output. If `commands.build` is empty, give the user the exact steps and wait for their result. Fix compile errors before going on: Unity only shows new components and serialized fields after a clean compile.
+2. **Compile.** Run `commands.build` (plus `commands.lint` and `commands.test` if set). Never claim it compiles without real output. If `commands.build` is empty, give the user the exact steps and wait for their result. Fix compile errors before going on: Unity only shows new components and serialized fields after a clean compile. A test run that found zero tests is not a pass: report it as not run. A batchmode run can rewrite assets (scenes, settings, font atlases): compare `git status` before and after, and show the user any file the run changed that the task did not; restore those only on their yes.
 3. **Editor steps.** If the task's **Editor** column has steps (or points to the `Editor steps` list under the table), give them to the user as a checklist and wait until they say they are done. Do them yourself only if `CLAUDE.md` or a project skill says the agent can edit scenes and prefabs. Task → `built`.
 4. **Play check.** Give the user the task's **Done when** as concrete steps, with the expected result from its Behaviour lines ("Enter Play mode, set coins to 0 in the Inspector, open the shop, tap Buy → expect the 'Not enough coins' popup"). Wait for their answer.
    - **Works** → task `done`; tick its Behaviour lines (by ID, e.g. `B3`) in the spec.
    - **Bug** → the fix loop below.
+   - **Rework task** (`Rework #n`, added by `/slice` after a design change): its Behaviour lines are already ticked, and its play check replays them to prove the rework kept them working. Works → task `done`, lines stay ticked. A line that no longer works → untick it, then the fix loop.
 5. **Commit** (if the user chose per-task commits): `feat(<feature>): <task summary>`, where `<feature>` is the spec's file name without `.md` (see `docs/standards/GIT_CONVENTIONS.md`). Otherwise list the files to commit. Either way the set includes:
    - every new or changed file of the task **with its `.meta` file** (a new script or asset without its `.meta` breaks references for teammates);
    - the spec;
@@ -55,14 +56,15 @@ Then move to the next task.
 ### Fix loop (the user reports a bug)
 
 1. Take what the user reports: what they did, what they saw, and any Console error with its stack trace. Ask for whatever is missing.
-2. Find the cause before changing code: read the code path the report points to and say what is wrong and why.
-3. Fix it inside the design, recompile, and give the same play check again.
+2. Find the cause before changing code: read the code path the report points to and say what is wrong and why. Keep what the user saw apart from what they think caused it.
+3. Fix it inside the design, recompile, and give the same play check again. Fixed means that same check now passes, not that the code changed.
+   - Each new attempt names what is different from the last one: new evidence (a log line, an Inspector value, an answer from the user) or a new hypothesis. Repeating the same idea is not an attempt; get new evidence first.
 4. After **two** failed fixes for the same check (attempts recorded in a session note count), stop patching. Ask whether the design or the Behaviour line is wrong, and fix that with the user (`/design <spec>`, or `/grill <spec>` to amend the Behaviour line) before continuing.
 
 If the spec turns out wrong or incomplete at any point, stop: the user runs `/grill <spec>` to amend it, then `/slice <spec>` if tasks change. Continue after that.
 
 ## 3. Hand back
 
-When the last task is `done`: compile once more, set the spec to `in-review`, and suggest `/review`, then a PR.
+When the last task is `done`: compile once more, set the spec to `in-review`, and suggest `/review`, then a PR. Suggest running `/review` in a fresh session (`/clear` or a new one): a review in this context shares the assumptions the code was built on.
 
 Stopping before that (end of session, user leaves): list the tasks still `built` (play check pending) and any Editor steps not done, and suggest `/handoff`.

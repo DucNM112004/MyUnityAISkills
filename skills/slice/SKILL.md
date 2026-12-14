@@ -69,7 +69,7 @@ Rules:
 
 **Re-slicing** (the spec already has tasks, e.g. after a design change):
 - Keep every `built` and `done` row unchanged, with its number. Never edit a finished row.
-- If the new design makes a finished task's code wrong, add a new task `Rework #<n> to the new design` that says what changes.
+- If the new design makes a finished task's code wrong, add a new task `Rework #<n> to the new design` that says what changes. Its **Behaviour** column lists the already ticked lines whose code the rework touches (from task #n and any other task sharing that code; find them by Grep and GUID, not by guess), and its **Done when** replays their checks (`replay B2, B3: <setup and action>`). A rework keeps behaviour; `/build` unticks any line the replay breaks.
 - Replace only `todo` rows; number new tasks after the highest existing number.
 - Tell the user which `todo` tasks were dropped or changed and which rework tasks were added.
 
