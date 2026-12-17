@@ -12,6 +12,8 @@
     "grilling": { "type": "knowledge", "group": "workflow", "requires": [],                           "summary": "Round-based interview method" },
     "unity":    { "type": "knowledge", "group": "unity",    "requires": [],                           "summary": "Unity engine facts: data safety, Editor-less work, player builds, lifecycle, versions",
                   "detect": { "paths": ["ProjectSettings/ProjectVersion.txt"] } },
+    "unity-unitask": { "type": "knowledge", "group": "unity", "requires": ["unity"],               "summary": "UniTask traps: lifetime and cancellation, fire-and-forget, awaiting twice, timeouts, PlayerLoop timing",
+                  "detect": { "packages": ["com.cysharp.unitask"], "paths": ["Assets/Plugins/UniTask"] } },
     "unity-skills": { "type": "command", "group": "unity", "requires": [],                        "summary": "Choose which Unity skills from this library to add to the project; shows the ones that fit its packages" }
   },
   "presets": {
