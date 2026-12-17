@@ -14,6 +14,8 @@
                   "detect": { "paths": ["ProjectSettings/ProjectVersion.txt"] } },
     "unity-unitask": { "type": "knowledge", "group": "unity", "requires": ["unity"],               "summary": "UniTask traps: lifetime and cancellation, fire-and-forget, awaiting twice, timeouts, PlayerLoop timing",
                   "detect": { "packages": ["com.cysharp.unitask"], "paths": ["Assets/Plugins/UniTask"] } },
+    "unity-addressables": { "type": "knowledge", "group": "unity", "requires": ["unity"],          "summary": "Addressables traps: releasing loads and instances, handles, AssetReference, silent failures, sync loads, builds",
+                  "detect": { "packages": ["com.unity.addressables"] } },
     "unity-skills": { "type": "command", "group": "unity", "requires": [],                        "summary": "Choose which Unity skills from this library to add to the project; shows the ones that fit its packages" }
   },
   "presets": {
