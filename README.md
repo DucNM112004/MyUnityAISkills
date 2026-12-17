@@ -41,6 +41,7 @@ Then, in the project: `/setup`; on a project with much existing code, `/map` onc
 | `unity` | knowledge | — | Unity engine facts for every Unity project: hard rules for serialized data, `.meta`, prefabs and player builds; tracing usage through assets; Editor steps and compile checks; lifecycle and async; APIs that changed between versions | — |
 | `unity-unitask` | knowledge | unity | UniTask traps: work that outlives its GameObject, cancellation and `catch`, `async UniTaskVoid` and `.Forget()`, awaiting twice, timeouts, time scale, PlayerLoop timing, threads, tests | — |
 | `unity-addressables` | knowledge | unity | Addressables traps: release every load and instance, release the exact result, `AssetReference` loads once, `await handle.Task` doesn't throw, `WaitForCompletion` deadlocks, Play Mode scripts hiding build problems, bundle memory and duplicates | — |
+| `unity-vcontainer` | knowledge | unity | VContainer traps: register in the right `LifetimeScope`, the scope tree, lifetimes and disposal, `[Inject]` on MonoBehaviours needs a registration or `IObjectResolver.Instantiate`, entry points need `RegisterEntryPoint`, async startup, code stripping | — |
 | `unity-skills` | command | — | Shows the library's Unity skills, marks the ones that fit the project's packages, installs the ones you pick | `.claude/skills/` |
 
 Presets: `workflow` (setup, map, grill, design, slice, build, review, handoff, unity-skills; `unity` comes with design) and `all` (the workflow plus `audit` and `grilling`).
@@ -102,7 +103,7 @@ Unity knowledge comes in three layers, so each project gets only what it has:
 | Package | `unity-<package>` skills (this library), one per package or optional module | you pick them: `/unity-skills` in a session, or `node install.js <project> unity-unitask` |
 | Project | `.claude/rules/unity.md` (offered by `/setup`) and `CLAUDE.md` | the team writes its conventions there as features settle them |
 
-Package skills so far: `unity-unitask`, `unity-addressables`. Add one when a project uses the package and has hit its traps (`/review`'s knowledge check flags candidates). Give it a `detect` entry in `skills.json` so `/unity-skills` and `--update` can point out the projects it fits; installing it stays your choice. `--skip <skill>` stops the suggestions for one project.
+Package skills so far: `unity-unitask`, `unity-addressables`, `unity-vcontainer`. Add one when a project uses the package and has hit its traps (`/review`'s knowledge check flags candidates). Give it a `detect` entry in `skills.json` so `/unity-skills` and `--update` can point out the projects it fits; installing it stays your choice. `--skip <skill>` stops the suggestions for one project.
 
 ## Repo layout
 
