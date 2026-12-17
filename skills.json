@@ -18,6 +18,8 @@
                   "detect": { "packages": ["com.unity.addressables"] } },
     "unity-vcontainer": { "type": "knowledge", "group": "unity", "requires": ["unity"],            "summary": "VContainer traps: scopes and registration, lifetimes, injecting MonoBehaviours and prefabs, entry points, stripping",
                   "detect": { "packages": ["jp.hadashikick.vcontainer"] } },
+    "unity-dotween": { "type": "knowledge", "group": "unity", "requires": ["unity"],               "summary": "DOTween traps: tweens outliving objects, kill and autoKill, recycled references, Sequences, time scale, modules",
+                  "detect": { "paths": ["Assets/Plugins/Demigiant/DOTween", "Assets/Demigiant/DOTween"] } },
     "unity-skills": { "type": "command", "group": "unity", "requires": [],                        "summary": "Choose which Unity skills from this library to add to the project; shows the ones that fit its packages" }
   },
   "presets": {
