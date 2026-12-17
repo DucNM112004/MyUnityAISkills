@@ -2,7 +2,7 @@
 
 A library of Claude Code skills for a small game team. It is not a plugin: each project installs only the skills it needs into its own `.claude/skills/`, and commits them so the whole team gets the same ones.
 
-The workflow skills run every feature the same way: interview → design → slice → build (compile + your play check) → two-axis review → handoff. There are no automated tests in the flow: you verify by playing, and a project can add its own testing skill later. They assume no engine or language, except `/design`, `/slice` and `/build`, which are for Unity client projects. On other stacks (e.g. the game server) the flow is `/grill` → implement → `/review` → `/handoff`. Each project supplies its own stack knowledge (see [Stack knowledge](#stack-knowledge)).
+The workflow skills run every feature the same way: interview → design → slice → build (compile + your play check) → two-axis review → handoff. There are no automated tests in the flow: you verify by playing, and a project can add its own testing skill later. They assume no engine or language, except `/design`, `/slice` and `/build`, which are for Unity client projects. On other stacks (e.g. the game server) the flow is `/grill` → implement → `/review` → `/handoff`. Unity engine and package facts come from the `unity` skills; each project supplies its own conventions (see [Stack knowledge](#stack-knowledge)).
 
 ## Install into a project
 
@@ -12,6 +12,8 @@ Requirements: Node.js 18+, Git, and a local clone of this repo.
 node install.js --list                                 # skills, presets, the hook
 node install.js <project> workflow --hook              # the feature workflow + session-start hook
 node install.js <project> review                       # add single skills later
+node install.js <project> unity unity-skills           # Unity: engine skill + /unity-skills to pick package skills (the workflow preset has both)
+node install.js --list <project>                       # marks what is installed there and which skills fit it (e.g. its Unity packages)
 node install.js <project> --update                     # refresh after pulling this repo
 node install.js <project> --remove handoff
 ```
@@ -29,15 +31,17 @@ Then, in the project: `/setup`; on a project with much existing code, `/map` onc
 | `setup` | command | grilling | One-time setup: detects stack, build command and branch policy, checks a Unity repo's git settings, asks you to confirm | `docs/ProjectConfig.yaml`, `docs/` folders |
 | `map` | command | setup, grilling, grill | Maps an existing project: per area the owner, where new code plugs in, lifecycle and one working example; `/map <area>` refreshes one area | `docs/ARCHITECTURE.md` |
 | `grill` | command | setup, grilling | Interviews you round by round until every decision is settled; with a spec path, amends that spec; `/grill rework …` specs a restructure that keeps what the player sees | `docs/features/<name>.md`, glossary, ADRs |
-| `design` | command | grilling | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
-| `slice` | command | design | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
-| `build` | command | design | Per task: code inside the design, compile, editor steps, your play check (Unity client) | code, spec status |
+| `design` | command | grilling, grill, unity | 2–3 code designs compared by consequences; records your pick | `## Design` in the spec |
+| `slice` | command | design, unity | Vertical-slice tasks along the design, each with its editor steps and a "done when" play check (Unity client) | task table in the spec |
+| `build` | command | design, unity | Per task: code inside the design, compile, editor steps, your play check (Unity client) | code, spec status |
 | `review` | command | — | Standards axis + Spec axis (incl. design drift); small diffs inline, large ones in two sub-agents | review report |
 | `audit` | command | map, review | Report-only audit of existing code, part by part from the map, with `/review`'s check lists; separates risks from the project's own conventions, ranks fixes, proposes rule lines. Never changes code | `docs/audits/<date>-<scope>.md` |
 | `handoff` | command | — | Session note for a teammate or the next session | `docs/sessions/<date>-<time>-<topic>.md` |
 | `grilling` | knowledge | — | The round-based interview method | — |
+| `unity` | knowledge | — | Unity engine facts for every Unity project: hard rules for serialized data, `.meta`, prefabs and player builds; tracing usage through assets; Editor steps and compile checks; lifecycle and async; APIs that changed between versions | — |
+| `unity-skills` | command | — | Shows the library's Unity skills, marks the ones that fit the project's packages, installs the ones you pick | `.claude/skills/` |
 
-Presets: `workflow` (setup, map, grill, design, slice, build, review, handoff) and `all` (the workflow plus `audit` and `grilling`).
+Presets: `workflow` (setup, map, grill, design, slice, build, review, handoff, unity-skills; `unity` comes with design) and `all` (the workflow plus `audit` and `grilling`).
 
 `docs/ARCHITECTURE.md` (from `/map`) and ADRs answer different questions. The map says **what exists now and how it connects** (where saving lives, how a popup opens) and changes as the code changes. An ADR says **why one decision was made** and is never edited, only superseded. The map links to ADRs instead of repeating them; where code contradicts an ADR, `/map` reports the conflict and never rewrites the ADR. `/grill`, `/design` and `/slice` read the map's Lookup first, and `/review`'s knowledge check proposes map updates when a feature changes an area.
 
@@ -84,7 +88,19 @@ The workflow skills read stack facts from the project, in this order of authorit
 | `docs/adr/` | decisions that are costly to reverse |
 | `.claude/skills/<name>/SKILL.md` | the project's own stack how-tos (testing, architecture, game feel) |
 
-Write these when a real feature needs them, not up front. Stack skills that prove useful across projects can be moved into this library's `skills/` and installed the same way.
+Write these when a real feature needs them, not up front.
+
+### Unity skills
+
+Unity knowledge comes in three layers, so each project gets only what it has:
+
+| Layer | Where | Installed when |
+|---|---|---|
+| Engine | `unity` skill (this library) | every Unity project; `/design`, `/slice` and `/build` bring it |
+| Package | `unity-<package>` skills (this library), one per package or optional module | you pick them: `/unity-skills` in a session, or `node install.js <project> unity-unitask` |
+| Project | `.claude/rules/unity.md` (offered by `/setup`) and `CLAUDE.md` | the team writes its conventions there as features settle them |
+
+The library has no package skills yet. Add one when a project uses the package and has hit its traps (`/review`'s knowledge check flags candidates). Give it a `detect` entry in `skills.json` so `/unity-skills` and `--update` can point out the projects it fits; installing it stays your choice. `--skip <skill>` stops the suggestions for one project.
 
 ## Repo layout
 

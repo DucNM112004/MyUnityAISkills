@@ -29,12 +29,7 @@ When something happens that other systems may later react to (a landing, a hit, 
 
 **Contract:** the server project owns it. If the spec has a `## Contract`, task 1 brings this project's copy up to that version. If the contract itself must change (new field, new error code), stop: it is changed in the server project first.
 
-**Saved data.** Some edits lose data with no compile error. Before any of these, stop and ask, naming what is at risk (which prefabs, scenes, assets or saves):
-- renaming, retyping or deleting a serialized field (`public` or `[SerializeField]`, also on a base class or inside a `[Serializable]` type), or removing a `[FormerlySerializedAs]`: Inspector values are lost. Offer to keep the name, or `[FormerlySerializedAs("old")]`, or a migration in the Editor;
-- inserting, removing or reordering values of a serialized or saved enum: the stored numbers shift. Append at the end instead;
-- changing a save or PlayerPrefs key, Addressables address, localization key or store product ID.
-
-Never create or edit a `.meta` file (Unity generates it on import; its `guid` is what references point to), and move or rename an asset only together with its `.meta`. Never write a new prefab or scene file by hand; when the agent may edit them, change only an existing value in their YAML and keep every `fileID` and `guid`.
+**Saved data and assets.** Follow the **Hard rules** in `.claude/skills/unity/SKILL.md` (serialized fields, enums, saved identifiers, `.meta` files, prefab and scene YAML, player build, main thread). Some edits lose data with no compile error: before one that would break a hard rule, stop and ask, naming what is at risk (which prefabs, scenes, assets or saves, found as its Tracing usage section says) and offering the safe way it gives.
 
 ## 2. Per task: the loop
 

@@ -1,28 +1,16 @@
 # Unity baseline (Standards axis, Unity projects only)
 
-Read alongside `smells.md`. Two parts: **hard checks** (data safety, player build), which are hard violations, and **smells**, which are judgement calls.
+Read alongside `smells.md`. Two parts: **hard checks**, which are hard violations, and **smells**, which are judgement calls.
 
 - **The project overrides.** A documented standard always wins; where it endorses something flagged here (for example a migration tool the team uses for field renames), suppress the finding.
 - Skip anything tooling or an analyzer already enforces.
-- **Used means used in assets too.** A script, prefab, ScriptableObject or method is in use if the `guid` from its `.meta` appears in a `*.prefab`, `*.unity` or `*.asset` file, or its name appears as `m_MethodName: <Method>` (an Inspector callback). Never call something unused, or a change safe, from a C# search alone.
+- **Used means used in assets too.** Before calling something unused or a change safe, trace it as **Tracing usage** in `.claude/skills/unity/SKILL.md` says (GUIDs in prefabs, scenes and assets; `m_MethodName`). Never from a C# search alone.
 
-## Hard checks: data safety
+## Hard checks
 
-These lose saved data or break references with no compile error and often nothing visible in one play session. Report each as a hard violation, quoting the hunk. They apply to every changed line, not only per-frame paths. The hard checks are the one reason to read `.meta` and `.asmdef` files in the diff.
+Every **Hard rule** in `.claude/skills/unity/SKILL.md` (data and references, player build, main thread) is a hard check. Report each broken one as a hard violation, quoting the hunk and naming the safe way the rule gives. They apply to every changed line, not only per-frame paths, and they are the one reason to read `.meta` and `.asmdef` files in the diff. A renamed serialized field with `[FormerlySerializedAs]` the user accepted is not a violation.
 
-- **Serialized field renamed, retyped or deleted**: a `public` or `[SerializeField]` field (also one declared on a base class, or inside a `[Serializable]` type) changed name or type, or removed. Every value set in the Inspector on prefabs, scenes and ScriptableObject assets is lost. Removing an existing `[FormerlySerializedAs]` counts too. → keep the field, or migrate the values in the Editor; `[FormerlySerializedAs("old")]` only if the user accepted it.
-- **Serialized enum reordered**: a value inserted in the middle, removed or moved in an enum that is serialized or saved. Unity and save files store the number, so every later value now means something else. → append new values at the end, or give every value an explicit number.
-- **Asset without its `.meta`**: a new or moved file under `Assets/` (or a package the team owns) whose `.meta` is not in the diff or was not moved with it, or an existing `.meta` whose `guid:` line changed. References to the asset break for teammates. → commit the `.meta` Unity generated and move both together; never edit a `guid`.
-- **Saved identifier changed**: a save or PlayerPrefs key, Addressables address, localization key, analytics event name or store product ID string changed. Existing saves, content or store setup no longer match. → keep the old identifier, or add a migration the user agreed to.
-- **Blocking wait on the main thread**: `.Result`, `.Wait()` or `GetAwaiter().GetResult()` on a task in Unity code. Freezes the game, or deadlocks when the task needs the main thread to finish. → `await` it, using the project's async model.
-
-## Hard checks: player build
-
-The Editor compiles and plays these fine; the player build fails or the component is missing. `/build`'s compile step does not catch them.
-
-- **Editor API in runtime code**: `using UnityEditor` or a `UnityEditor.*` call in a file that is not under an `Editor` folder or an Editor-only assembly, and not inside `#if UNITY_EDITOR`. → move it to Editor code, or wrap it in `#if UNITY_EDITOR`.
-- **Runtime assembly references Editor code**: a runtime `.asmdef` whose `references` include an Editor-only assembly, or an Editor assembly that lost `"includePlatforms": ["Editor"]`. → reverse the dependency; the Editor side references the runtime side.
-- **Script file name differs from its class**: a MonoBehaviour or ScriptableObject whose file name is not the class name, or two of them in one file. Unity cannot attach it, and existing components turn into "missing script". → one such class per file, named the same.
+If `.claude/skills/unity/` is not installed, say so at the top of the report (install it with the library's `node install.js <project> unity`), and still check the ones you know: serialized fields renamed or removed, serialized enums reordered, assets without their `.meta`, changed saved identifiers, Editor API in runtime code, blocking waits.
 
 ## Smells (judgement calls)
 

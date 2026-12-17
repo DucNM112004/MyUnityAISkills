@@ -18,6 +18,6 @@ Trace only the areas the game has; mark the rest Absent after searching. The hin
 | Debug and test access | How a tester reaches a state: debug menu, cheats, test scenes, Inspector values in Play mode. `/slice` uses this for every Done when | `Debug`, `Cheat`, `DEVELOPMENT_BUILD`, scenes with `Test` in the name |
 | Reusable building blocks | Prefabs and components meant for reuse, grouped by capability (button, reward view, list item, popup base), each with one prefab that uses it. Not a file list | shared or common prefab folders; a prefab whose GUID appears in many other prefabs |
 
-**Trace through assets, not only C#.** Wiring often lives in prefabs and scenes. To find who uses a script, prefab or ScriptableObject, Grep the `guid` from its `.meta` in `*.prefab`, `*.unity` and `*.asset`; Inspector callbacks appear as `m_MethodName: <Method>`.
+**Trace through assets, not only C#.** Wiring often lives in prefabs and scenes. Find who uses a script, prefab or ScriptableObject as **Tracing usage** in `.claude/skills/unity/SKILL.md` says. If that skill is not installed, Grep the `guid` from the asset's `.meta` in `*.prefab`, `*.unity` and `*.asset`, and Inspector callbacks as `m_MethodName: <Method>`.
 
 Skip `Library/`, `Temp/`, `Logs/`, `UserSettings/`, generated `*.csproj` / `*.sln`, and third-party code (`Assets/Plugins/`, registry packages), except where the game's code connects to them.
